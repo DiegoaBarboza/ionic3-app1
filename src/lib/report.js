@@ -27,19 +27,12 @@ export function buildHoursReportHtml({ project, hours, periodStart, periodEnd })
         <td>${formatAlmoco(almocoMinutos(h))}</td>
         <td>${h.hours}h</td>
         <td>${escapeHtml(h.description)}</td>
-        ${temDeslocamento ? `<td class="nowrap">${Number(h.valor_km) > 0 ? formatMoney(Number(h.valor_km)) : '—'}</td><td class="nowrap">${formatMoney(calcReembolso(h))}</td>` : ''}
+        ${temDeslocamento ? `<td class="nowrap">${Number(h.km_ida) > 0 ? `${Number(h.km_ida)} km` : '—'}</td><td class="nowrap">${Number(h.km_volta) > 0 ? `${Number(h.km_volta)} km` : '—'}</td><td class="nowrap">${Number(h.pedagio) > 0 ? formatMoney(Number(h.pedagio)) : '—'}</td>` : ''}
       </tr>`
     )
     .join('');
 
   const totalHoras = hours.reduce((acc, h) => acc + (Number(h.hours) || 0), 0);
-  const totalKm = hours.reduce((acc, h) => acc + (Number(h.km_ida) || 0) + (Number(h.km_volta) || 0), 0);
-  const totalPedagio = hours.reduce((acc, h) => acc + (Number(h.pedagio) || 0), 0);
-  const totalReembolso = hours.reduce((acc, h) => acc + calcReembolso(h), 0);
-  const valorKm = totalReembolso - totalPedagio;
-  // Valor do KM digitado nas jornadas; se variou no período, lista todos.
-  const valoresKm = [...new Set(hours.map((h) => Number(h.valor_km) || 0).filter((v) => v > 0))].sort((a, b) => a - b);
-  const valorKmTexto = valoresKm.length ? valoresKm.map((v) => `${formatMoney(v)}/km`).join(' · ') : '—';
   const periodo =
     periodStart && periodEnd ? `${formatDate(periodStart)} a ${formatDate(periodEnd)}` : 'Todo o período';
 
@@ -74,25 +67,12 @@ export function buildHoursReportHtml({ project, hours, periodStart, periodEnd })
 
     <table>
       <thead>
-        <tr><th>Data</th><th>Início</th><th>Fim</th><th>Almoço</th><th>Horas</th><th class="col-desc">Descrição</th>${temDeslocamento ? '<th>Valor do KM</th><th>Reembolso</th>' : ''}</tr>
+        <tr><th>Data</th><th>Início</th><th>Fim</th><th>Almoço</th><th>Horas</th><th class="col-desc">Descrição</th>${temDeslocamento ? '<th>KM ida</th><th>KM volta</th><th>Pedágio</th>' : ''}</tr>
       </thead>
-      <tbody>${rows || `<tr><td colspan="${temDeslocamento ? 8 : 6}">Sem jornadas neste período.</td></tr>`}</tbody>
+      <tbody>${rows || `<tr><td colspan="${temDeslocamento ? 9 : 6}">Sem jornadas neste período.</td></tr>`}</tbody>
     </table>
 
     <div class="stat-pill">Total de horas: <strong>${totalHoras}h</strong></div>
-    ${
-      temDeslocamento
-        ? `<div class="section-title" style="margin-top: 18px;">Composição do reembolso de deslocamento</div>
-    <div class="info-card">
-      <div><span class="info-label">KM rodado no período</span>${totalKm}km</div>
-      <div><span class="info-label">Valor do KM</span>${valorKmTexto}</div>
-      <div><span class="info-label">Valor gerado pelos KMs</span>${formatMoney(valorKm)}</div>
-      <div><span class="info-label">Pedágios</span>${formatMoney(totalPedagio)}</div>
-      <div><span class="info-label">Total a reembolsar</span><strong>${formatMoney(totalReembolso)}</strong></div>
-    </div>`
-        : ''
-    }
-
     <div class="signatures">
       <div class="signature-line">Responsável técnico</div>
       <div class="signature-line">Cliente</div>
