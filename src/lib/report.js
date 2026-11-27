@@ -27,7 +27,7 @@ export function buildHoursReportHtml({ project, hours, periodStart, periodEnd })
         <td>${formatAlmoco(almocoMinutos(h))}</td>
         <td>${h.hours}h</td>
         <td>${escapeHtml(h.description)}</td>
-        ${temDeslocamento ? `<td>${formatMoney(calcReembolso(h))}</td>` : ''}
+        ${temDeslocamento ? `<td class="nowrap">${Number(h.valor_km) > 0 ? formatMoney(Number(h.valor_km)) : '—'}</td><td class="nowrap">${formatMoney(calcReembolso(h))}</td>` : ''}
       </tr>`
     )
     .join('');
@@ -37,6 +37,9 @@ export function buildHoursReportHtml({ project, hours, periodStart, periodEnd })
   const totalPedagio = hours.reduce((acc, h) => acc + (Number(h.pedagio) || 0), 0);
   const totalReembolso = hours.reduce((acc, h) => acc + calcReembolso(h), 0);
   const valorKm = totalReembolso - totalPedagio;
+  // Valor do KM digitado nas jornadas; se variou no período, lista todos.
+  const valoresKm = [...new Set(hours.map((h) => Number(h.valor_km) || 0).filter((v) => v > 0))].sort((a, b) => a - b);
+  const valorKmTexto = valoresKm.length ? valoresKm.map((v) => `${formatMoney(v)}/km`).join(' · ') : '—';
   const periodo =
     periodStart && periodEnd ? `${formatDate(periodStart)} a ${formatDate(periodEnd)}` : 'Todo o período';
 
@@ -45,7 +48,10 @@ export function buildHoursReportHtml({ project, hours, periodStart, periodEnd })
 <head>
 <meta charset="utf-8">
 <title>Relatório de Horas — ${escapeHtml(project.name)}</title>
-<style>${REPORT_BASE_STYLE}</style>
+<style>${REPORT_BASE_STYLE}
+  @page { size: A4 landscape; margin: 10mm; }
+  @media print { .report-page { max-width: none; padding: 12px 0 0; } }
+</style>
 </head>
 <body>
   <div class="report-topbar"></div>
@@ -68,9 +74,9 @@ export function buildHoursReportHtml({ project, hours, periodStart, periodEnd })
 
     <table>
       <thead>
-        <tr><th>Data</th><th>Início</th><th>Fim</th><th>Almoço</th><th>Horas</th><th>Descrição</th>${temDeslocamento ? '<th>Reembolso</th>' : ''}</tr>
+        <tr><th>Data</th><th>Início</th><th>Fim</th><th>Almoço</th><th>Horas</th><th class="col-desc">Descrição</th>${temDeslocamento ? '<th>Valor do KM</th><th>Reembolso</th>' : ''}</tr>
       </thead>
-      <tbody>${rows || `<tr><td colspan="${temDeslocamento ? 7 : 6}">Sem jornadas neste período.</td></tr>`}</tbody>
+      <tbody>${rows || `<tr><td colspan="${temDeslocamento ? 8 : 6}">Sem jornadas neste período.</td></tr>`}</tbody>
     </table>
 
     <div class="stat-pill">Total de horas: <strong>${totalHoras}h</strong></div>
@@ -79,6 +85,7 @@ export function buildHoursReportHtml({ project, hours, periodStart, periodEnd })
         ? `<div class="section-title" style="margin-top: 18px;">Composição do reembolso de deslocamento</div>
     <div class="info-card">
       <div><span class="info-label">KM rodado no período</span>${totalKm}km</div>
+      <div><span class="info-label">Valor do KM</span>${valorKmTexto}</div>
       <div><span class="info-label">Valor gerado pelos KMs</span>${formatMoney(valorKm)}</div>
       <div><span class="info-label">Pedágios</span>${formatMoney(totalPedagio)}</div>
       <div><span class="info-label">Total a reembolsar</span><strong>${formatMoney(totalReembolso)}</strong></div>
@@ -198,6 +205,10 @@ const REPORT_BASE_STYLE = `
   th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid #edf0f3; }
   th { background: #10141a; color: #e8ecf1; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
   tbody tr:nth-child(even) { background: #f7f9fb; }
+  td { vertical-align: top; overflow-wrap: anywhere; }
+  .nowrap { white-space: nowrap; }
+  .col-desc { width: 45%; }
+  tr { page-break-inside: avoid; }
   .stat-pill {
     display: inline-block; margin-top: 14px; padding: 8px 16px; border-radius: 999px;
     background: #e8f8fb; color: #1f8aa6; font-size: 13px; border: 1px solid #c7eef5;
