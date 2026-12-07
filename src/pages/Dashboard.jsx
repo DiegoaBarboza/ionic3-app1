@@ -141,7 +141,7 @@ export default function Dashboard() {
   });
   const moedaCurta = (v) =>
     Math.abs(v) >= 1000 ? `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil` : String(v);
-  const tooltipStyle = { background: '#11172d', border: '1px solid rgba(148,163,255,.2)', borderRadius: 12, boxShadow: '0 16px 40px -12px rgba(0,0,0,.8)', color: '#e9ecf8' };
+  const tooltipStyle = { background: 'var(--panel-solid)', border: '1px solid var(--border-strong)', borderRadius: 12, boxShadow: '0 16px 40px -12px var(--shadow-color)', color: 'var(--text)' };
 
   return (
     <div>
@@ -230,10 +230,10 @@ export default function Dashboard() {
                     isAnimationActive={false}
                   >
                     {pieData.map((entry, i) => (
-                      <Cell key={i} fill={entry.color} stroke="#0d1326" strokeWidth={3} />
+                      <Cell key={i} fill={entry.color} strokeWidth={3} />
                     ))}
                   </Pie>
-                  <Tooltip formatter={(value) => formatMoney(value)} contentStyle={tooltipStyle} itemStyle={{ color: '#e9ecf8' }} />
+                  <Tooltip formatter={(value) => formatMoney(value)} contentStyle={tooltipStyle} itemStyle={{ color: 'var(--text)' }} />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
                 </PieChart>
               </ResponsiveContainer>
@@ -261,10 +261,10 @@ export default function Dashboard() {
                       <stop offset="100%" stopColor="#f87171" stopOpacity={0.35} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.06)" strokeDasharray="4 4" />
-                  <XAxis dataKey="month" tick={{ fill: '#98a1bf', fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: '#69728f', fontSize: 11 }} tickFormatter={moedaCurta} axisLine={false} tickLine={false} width={56} />
-                  <Tooltip formatter={(value) => formatMoney(value)} contentStyle={tooltipStyle} cursor={{ fill: 'rgba(109,104,255,0.08)' }} itemStyle={{ color: '#e9ecf8' }} labelStyle={{ color: '#98a1bf' }} />
+                  <CartesianGrid vertical={false} strokeDasharray="4 4" />
+                  <XAxis dataKey="month" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 11 }} tickFormatter={moedaCurta} axisLine={false} tickLine={false} width={56} />
+                  <Tooltip formatter={(value) => formatMoney(value)} contentStyle={tooltipStyle} cursor={{ fill: 'rgba(109,104,255,0.08)' }} itemStyle={{ color: 'var(--text)' }} labelStyle={{ color: 'var(--text-dim)' }} />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
                   <Bar dataKey="receita" name="Receita" fill="url(#gReceita)" radius={[6, 6, 0, 0]} maxBarSize={36} isAnimationActive={false} />
                   <Bar dataKey="gasto" name="Gasto" fill="url(#gGasto)" radius={[6, 6, 0, 0]} maxBarSize={36} isAnimationActive={false} />

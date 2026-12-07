@@ -18,6 +18,7 @@ import {
   Trash2,
   Upload
 } from 'lucide-react';
+import BotaoTema from './BotaoTema.jsx';
 import Logo from './Logo.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ProjectProvider, useProject } from '../context/ProjectContext.jsx';
@@ -195,6 +196,7 @@ function LayoutInner() {
       <button className="sheet-item danger" onClick={() => { setMaisOpen(false); handleDeleteProject(); }} disabled={deleting}>
         <Trash2 size={18} /> {deleting ? 'Excluindo…' : 'Excluir projeto'}
       </button>
+      <BotaoTema className="sheet-item" size={18} />
       <button className="sheet-item" onClick={() => { setMaisOpen(false); signOut(); }}>
         <LogOut size={18} /> Sair da conta
       </button>

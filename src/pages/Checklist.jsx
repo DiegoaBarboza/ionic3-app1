@@ -52,8 +52,8 @@ function ItemRow({ it, onChange, onDelete }) {
               onClick={() => onChange(it, { resultado: ativo ? 'pendente' : r.value })}
               style={
                 ativo
-                  ? { background: r.color, color: '#fff', borderColor: r.color, fontWeight: 600 }
-                  : { color: r.color }
+                  ? { background: r.color, color: '#0b1020', borderColor: r.color, fontWeight: 600 }
+                  : { color: `color-mix(in srgb, ${r.color} 72%, var(--text))` }
               }
             >
               {r.label}

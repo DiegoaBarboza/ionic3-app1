@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, Bell, BellOff, CalendarClock, Clock, Factory, FolderOpen, LogOut, MoreVertical, Plus, Search, Upload, Users, Wallet, Wrench, X } from 'lucide-react';
 import StatCard from '../components/StatCard.jsx';
+import BotaoTema from '../components/BotaoTema.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import Logo from '../components/Logo.jsx';
 import { createProject, listProjects, restoreProjectFromBackup } from '../data/projects.js';
@@ -298,6 +299,7 @@ export default function Home() {
                   <button className="menu-item" onClick={() => { setMenuOpen(false); fileInputRef.current?.click(); }} disabled={restoring}>
                     <Upload size={17} /> {restoring ? 'Restaurando…' : 'Restaurar projeto de backup'}
                   </button>
+                  <BotaoTema />
                   <button className="menu-item danger" onClick={() => { setMenuOpen(false); signOut(); }}>
                     <LogOut size={17} /> Sair
                   </button>

@@ -30,7 +30,7 @@ function StatusChip({ status }) {
   return (
     <span
       className="badge"
-      style={{ background: `${info.color}1f`, borderColor: `${info.color}55`, color: info.color, fontWeight: 600 }}
+      style={{ background: `${info.color}1f`, borderColor: `${info.color}55`, color: `color-mix(in srgb, ${info.color} 72%, var(--text))`, fontWeight: 600 }}
     >
       {info.label}
     </span>
