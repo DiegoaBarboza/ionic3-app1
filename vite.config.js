@@ -10,23 +10,24 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'sw.js',
       registerType: 'autoUpdate',
-      includeAssets: ['logo-zenite.png'],
+      includeAssets: ['brand/zentro-mark.svg', 'icons/apple-touch-icon.png', 'icons/favicon-64.png'],
       manifest: {
         name: 'Zentro Projects',
-        short_name: 'Zentro Projects',
+        short_name: 'Zentro',
         description: 'Gestão de projetos, horas e financeiro, do papel ao chão de fábrica',
-        theme_color: '#f4f7fb',
-        background_color: '#f4f7fb',
+        theme_color: '#ffffff',
+        background_color: '#f4f5f9',
+        lang: 'pt-BR',
         display: 'standalone',
         start_url: '/',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+          { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       },
       injectManifest: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg}']
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}']
       }
     })
   ],
