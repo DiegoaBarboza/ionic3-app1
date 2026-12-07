@@ -151,3 +151,15 @@ export function rankingByCategory(entries) {
 }
 
 export { CATEGORIES };
+
+/** Horas lançadas e data da última jornada de cada projeto (cartões da tela inicial). */
+export function atividadePorProjeto(hours) {
+  const r = {};
+  for (const h of hours) {
+    const a = r[h.project_id] || { horas: 0, ultima: null };
+    a.horas += Number(h.hours) || 0;
+    if (h.date && (!a.ultima || h.date > a.ultima)) a.ultima = h.date;
+    r[h.project_id] = a;
+  }
+  return r;
+}

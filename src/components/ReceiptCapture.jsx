@@ -1,3 +1,4 @@
+import { Camera, ImagePlus } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { supabase } from '../lib/supabaseClient.js';
 import { uploadReceipt } from '../lib/receipts.js';
@@ -61,15 +62,15 @@ export default function ReceiptCapture({ onExtracted }) {
   }
 
   return (
-    <div className="receipt-drop" style={{ marginBottom: 12 }}>
+    <div className="receipt-drop">
       {preview && <img src={preview} alt="Nota fiscal" className="receipt-preview" style={{ marginBottom: 8 }} />}
 
       <div className="btn-row" style={{ justifyContent: 'center' }}>
         <button type="button" onClick={() => cameraInputRef.current?.click()} disabled={analyzing}>
-          📷 Tirar foto da nota
+          <Camera size={16} /> Fotografar nota
         </button>
         <button type="button" onClick={() => fileInputRef.current?.click()} disabled={analyzing}>
-          📎 Enviar imagem
+          <ImagePlus size={16} /> Da galeria
         </button>
       </div>
 
@@ -93,7 +94,7 @@ export default function ReceiptCapture({ onExtracted }) {
       {error && <p className="error-text" style={{ marginTop: 8 }}>{error}</p>}
       {!preview && !error && (
         <p className="muted" style={{ marginTop: 8 }}>
-          Opcional: envie a foto da nota fiscal para preencher categoria, valor, data, cidade e estado automaticamente.
+          Opcional: a foto da nota preenche valor, data, categoria e cidade sozinha.
         </p>
       )}
     </div>

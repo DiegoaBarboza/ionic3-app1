@@ -81,11 +81,11 @@ export function formatDateShort(dateStr) {
 }
 
 export const CATEGORIES = [
-  { value: 'combustivel', label: 'Combustível', icon: '⛽', color: '#e8b84b' },
-  { value: 'alimentacao', label: 'Alimentação', icon: '🍔', color: '#2fd4a9' },
-  { value: 'pedagio', label: 'Pedágio', icon: '🛣️', color: '#8b96a5' },
-  { value: 'hospedagem', label: 'Hospedagem', icon: '🏨', color: '#2fb8dc' },
-  { value: 'impostos', label: 'Impostos', icon: '📋', color: '#ef5a5a' },
+  { value: 'combustivel', label: 'Combustível', icon: '⛽', color: '#f59e0b' },
+  { value: 'alimentacao', label: 'Alimentação', icon: '🍔', color: '#12a072' },
+  { value: 'pedagio', label: 'Pedágio', icon: '🛣️', color: '#8a8ea6' },
+  { value: 'hospedagem', label: 'Hospedagem', icon: '🏨', color: '#4f46e5' },
+  { value: 'impostos', label: 'Impostos', icon: '📋', color: '#e5484d' },
   { value: 'diversos', label: 'Diversos', icon: '📦', color: '#a78bfa' }
 ];
 
@@ -113,4 +113,15 @@ export function revenueCategoryInfo(value) {
 /** true se o lançamento de receita conta como pagamento (abate o valor a receber). */
 export function isPagamento(entry) {
   return !entry.category || entry.category === 'pagamento';
+}
+
+/** Horas no padrão brasileiro: 83.5 -> "83,5h"; evita sobras de ponto flutuante (83.49999…). */
+export function formatHoras(value) {
+  const n = Math.round((Number(value) || 0) * 100) / 100;
+  return `${n.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}h`;
+}
+
+/** true se a jornada tem algum dado de deslocamento (km, valor do km ou pedágio). */
+export function temDeslocamento(h) {
+  return [h?.km_ida, h?.km_volta, h?.valor_km, h?.pedagio].some((v) => Number(v) > 0);
 }

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { FileSpreadsheet, Paperclip, Pencil, Trash2, X } from 'lucide-react';
 import { useProject } from '../context/ProjectContext.jsx';
 import { createEntry, deleteEntry, updateEntry } from '../data/entries.js';
 import { CATEGORIES, REVENUE_CATEGORIES, categoryInfo, formatDate, formatMoney, revenueCategoryInfo, todayLocal } from '../lib/calc.js';
@@ -32,6 +33,7 @@ export default function Entries() {
   const [expFim, setExpFim] = useState('');
   const [exportando, setExportando] = useState(false);
   const [expMsg, setExpMsg] = useState('');
+  const formRef = useRef(null);
 
   async function handleExport() {
     setExportando(true);
@@ -45,6 +47,16 @@ export default function Entries() {
       setExportando(false);
     }
   }
+
+  const totaisFiltro = useMemo(() => {
+    let receitas = 0;
+    let gastos = 0;
+    for (const e of entries) {
+      if (e.type === 'receita') receitas += Number(e.amount) || 0;
+      else gastos += Number(e.amount) || 0;
+    }
+    return { receitas, gastos };
+  }, [entries]);
 
   const filtered = useMemo(() => {
     if (filter === 'todos') return entries;
@@ -66,6 +78,9 @@ export default function Entries() {
 
   function startEdit(entry) {
     setEditingId(entry.id);
+    setAviso('');
+    setError('');
+    setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
     setForm({
       type: entry.type,
       category: entry.category || (entry.type === 'receita' ? 'pagamento' : 'diversos'),
@@ -114,12 +129,13 @@ export default function Entries() {
         await updateEntry(editingId, payload);
         // trocou a foto (ou virou receita): apaga a foto antiga
         if (anterior && anterior !== payload.receipt_url) removeReceipts([anterior]);
+        setAviso(`Lançamento de ${formatDate(payload.date)} atualizado.`);
       } else {
         const criado = await criarOuEnfileirar('entries', project.id, payload, () => createEntry(project.id, payload));
         setAviso(
           criado._pendente
-            ? '📴 Sem internet: o lançamento ficou guardado neste aparelho e será enviado sozinho quando o sinal voltar.'
-            : ''
+            ? 'Sem internet: o lançamento ficou guardado neste aparelho e será enviado sozinho quando o sinal voltar.'
+            : `${payload.type === 'receita' ? 'Receita' : 'Gasto'} de ${formatMoney(payload.amount)} adicionado.`
         );
       }
       resetForm();
@@ -145,32 +161,50 @@ export default function Entries() {
     }
   }
 
+  const editando = editingId ? entries.find((x) => x.id === editingId) : null;
+
+  async function descartarPendente(entry) {
+    const ok = await confirmar({
+      titulo: 'Descartar este lançamento?',
+      mensagem: 'Ele ainda não foi enviado e some deste aparelho.',
+      confirmar: 'Descartar',
+      cancelar: 'Manter',
+      perigo: true
+    });
+    if (ok) descartar(entry.id);
+  }
+
   return (
     <div>
-      <form className="panel" onSubmit={handleSubmit} style={{ marginBottom: 16 }}>
-        <div className="btn-row" style={{ marginBottom: 12 }}>
-          <button
-            type="button"
-            className={form.type === 'gasto' ? 'primary' : ''}
-            onClick={() => setForm({ ...form, type: 'gasto', category: 'diversos' })}
-          >
+      <form ref={formRef} className="panel" onSubmit={handleSubmit} style={{ marginBottom: 16, scrollMarginTop: 80 }}>
+        {editando && (
+          <div className="callout brand">
+            <Pencil size={18} style={{ marginTop: 1 }} />
+            <span className="callout-body">
+              <strong>Editando lançamento de {formatDate(editando.date)}</strong> ({formatMoney(editando.amount)}).
+              <br />
+              Nada muda até você tocar em Salvar alterações.
+            </span>
+            <button type="button" className="ghost icon-btn" onClick={cancelEdit} aria-label="Cancelar edição">
+              <X size={18} />
+            </button>
+          </div>
+        )}
+        <div className="segmented" style={{ marginBottom: 14 }}>
+          <button type="button" className={form.type === 'gasto' ? 'on' : ''} onClick={() => setForm({ ...form, type: 'gasto', category: 'diversos' })}>
             Gasto
           </button>
-          <button
-            type="button"
-            className={form.type === 'receita' ? 'primary' : ''}
-            onClick={() => setForm({ ...form, type: 'receita', category: 'pagamento' })}
-          >
+          <button type="button" className={form.type === 'receita' ? 'on' : ''} onClick={() => setForm({ ...form, type: 'receita', category: 'pagamento' })}>
             Receita
           </button>
         </div>
 
         {form.type === 'gasto' && <ReceiptCapture onExtracted={handleExtracted} />}
 
-        <div className="form-row">
+        <div className="form-row" style={{ marginTop: form.type === 'gasto' ? 12 : 0 }}>
           <div className="field">
-            <label>{form.type === 'gasto' ? 'Categoria' : 'Tipo de receita'}</label>
-            <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+            <label htmlFor="e-cat">{form.type === 'gasto' ? 'Categoria' : 'Tipo de receita'}</label>
+            <select id="e-cat" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
               {(form.type === 'gasto' ? CATEGORIES : REVENUE_CATEGORIES).map((c) => (
                 <option key={c.value} value={c.value}>
                   {c.icon} {c.label}
@@ -178,9 +212,7 @@ export default function Entries() {
               ))}
             </select>
             {form.type === 'receita' && (
-              <p className="muted" style={{ marginTop: 4, fontSize: 12 }}>
-                Só "Pagamento" abate do valor a receber do projeto.
-              </p>
+              <span className="muted" style={{ fontSize: 12 }}>Só "Pagamento" abate do valor a receber.</span>
             )}
           </div>
           <div className="field">
@@ -188,39 +220,40 @@ export default function Entries() {
             <MoneyInput value={form.amount} onChange={(v) => setForm({ ...form, amount: v })} required />
           </div>
           <div className="field">
-            <label>Data</label>
-            <input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required />
+            <label htmlFor="e-data">Data</label>
+            <input id="e-data" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required />
           </div>
-          {form.type === 'gasto' && (
-            <>
-              <div className="field">
-                <label>Cidade</label>
-                <input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
-              </div>
-              <div className="field">
-                <label>Estado</label>
-                <input
-                  value={form.state}
-                  maxLength={2}
-                  style={{ textTransform: 'uppercase' }}
-                  onChange={(e) => setForm({ ...form, state: e.target.value.toUpperCase() })}
-                />
-              </div>
-            </>
-          )}
         </div>
+        {form.type === 'gasto' && (
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 84px', gap: 10 }}>
+            <div className="field">
+              <label htmlFor="e-cid">Cidade</label>
+              <input id="e-cid" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+            </div>
+            <div className="field">
+              <label htmlFor="e-uf">UF</label>
+              <input
+                id="e-uf"
+                value={form.state}
+                maxLength={2}
+                style={{ textTransform: 'uppercase' }}
+                onChange={(e) => setForm({ ...form, state: e.target.value.toUpperCase() })}
+              />
+            </div>
+          </div>
+        )}
 
         <div className="field">
-          <label>Descrição</label>
-          <input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+          <label htmlFor="e-desc">Descrição</label>
+          <input id="e-desc" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
         </div>
 
         {error && <p className="error-text">{error}</p>}
-        {aviso && <p style={{ color: 'var(--accent)', fontWeight: 600, marginBottom: 8 }}>{aviso}</p>}
+        {aviso && <div className="callout brand" role="status"><span className="callout-body">{aviso}</span></div>}
 
         <div className="btn-row">
-          <button type="submit" className="primary" disabled={saving}>
-            {saving ? 'Salvando…' : editingId ? 'Salvar alterações' : 'Adicionar lançamento'}
+          <button type="submit" className="primary" disabled={saving} style={{ flex: '1 1 200px' }}>
+            {saving ? 'Salvando…' : editingId ? 'Salvar alterações' : form.type === 'receita' ? 'Adicionar receita' : 'Adicionar gasto'}
           </button>
           {editingId && (
             <button type="button" onClick={cancelEdit}>
@@ -230,105 +263,78 @@ export default function Entries() {
         </div>
       </form>
 
-      <div className="panel" style={{ marginBottom: 16 }}>
-        <div className="form-row">
-          <div className="field">
-            <label>Exportar — data inicial</label>
-            <input type="date" value={expInicio} onChange={(e) => setExpInicio(e.target.value)} />
-          </div>
-          <div className="field">
-            <label>Exportar — data final</label>
-            <input type="date" value={expFim} onChange={(e) => setExpFim(e.target.value)} />
-          </div>
-          <div className="field" style={{ justifyContent: 'flex-end' }}>
-            <label>&nbsp;</label>
-            <button type="button" onClick={handleExport} disabled={exportando}>
-              {exportando ? 'Gerando planilha…' : '📊 Exportar Excel'}
-            </button>
-          </div>
+      <div className="grid cols-2" style={{ marginBottom: 12, gridTemplateColumns: 'repeat(2, 1fr)' }}>
+        <div className="stat-card">
+          <div className="label">Receitas</div>
+          <div className="money positive">{formatMoney(totaisFiltro.receitas)}</div>
         </div>
-        <p className="muted" style={{ fontSize: 12 }}>
-          Planilha com receitas e gastos do período (em branco = tudo), com totais — pronta pro contador.
-        </p>
-        {expMsg && <p className="error-text">{expMsg}</p>}
+        <div className="stat-card">
+          <div className="label">Gastos</div>
+          <div className="money negative">{formatMoney(totaisFiltro.gastos)}</div>
+        </div>
       </div>
 
-      <div className="btn-row" style={{ marginBottom: 12 }}>
-        {['todos', 'receitas', 'gastos'].map((f) => (
-          <button key={f} className={filter === f ? 'primary' : ''} onClick={() => setFilter(f)}>
-            {f[0].toUpperCase() + f.slice(1)}
-          </button>
-        ))}
+      <div className="page-head" style={{ alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 }}>
+        <div className="segmented">
+          {['todos', 'receitas', 'gastos'].map((f) => (
+            <button key={f} className={filter === f ? 'on' : ''} onClick={() => setFilter(f)}>
+              {f[0].toUpperCase() + f.slice(1)}
+            </button>
+          ))}
+        </div>
+        <span className="muted">{filtered.length} lançamento{filtered.length === 1 ? '' : 's'}</span>
       </div>
 
-      <div className="panel">
-        {filtered.length === 0 && <p className="muted">Nenhum lançamento aqui.</p>}
+      <div className="panel" style={{ paddingTop: 4, paddingBottom: 4, marginBottom: 16 }}>
+        {filtered.length === 0 && <p className="muted" style={{ padding: '12px 0' }}>Nenhum lançamento aqui.</p>}
         {filtered.map((entry) => {
           const cat = entry.type === 'gasto' ? categoryInfo(entry.category) : revenueCategoryInfo(entry.category);
           return (
-            <div
-              className="list-row"
-              key={entry.id}
-              style={entry._pendente ? { background: 'rgba(10, 126, 164, 0.06)' } : undefined}
-            >
-              <div style={{ minWidth: 0 }}>
-                <div>
+            <div className={'list-row' + (entry.id === editingId ? ' row-editing' : '')} key={entry.id} style={{ alignItems: 'flex-start' }}>
+              <div style={{ minWidth: 0, flex: '1 1 200px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
                   {cat && (
-                    <span className="badge" style={{ marginRight: 8 }}>
+                    <span className="badge">
                       {cat.icon} {cat.label}
                     </span>
                   )}
                   <span className="muted">{formatDate(entry.date)}</span>
+                  {(entry.city || entry.state) && <span className="muted">· {[entry.city, entry.state].filter(Boolean).join('/')}</span>}
                   {entry._pendente && (
-                    <span style={{ fontSize: 12, marginLeft: 8, fontWeight: 600, color: entry._erro ? 'var(--negative)' : 'var(--accent)' }}>
-                      {entry._erro ? '⚠️ não enviado' : '⏳ aguardando envio'}
+                    <span style={{ fontSize: 12, fontWeight: 600, color: entry._erro ? 'var(--negative)' : 'var(--brand)' }}>
+                      {entry._erro ? 'não enviado' : 'aguardando envio'}
                     </span>
                   )}
-                  {(entry.city || entry.state) && (
-                    <span className="muted"> · {[entry.city, entry.state].filter(Boolean).join('/')}</span>
-                  )}
                 </div>
-                {entry.description && <div style={{ fontSize: 13 }}>{entry.description}</div>}
+                {entry.description && <div style={{ marginTop: 4 }}>{entry.description}</div>}
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
-                <span className={'money ' + (entry.type === 'receita' ? 'positive' : 'negative')}>
-                  {entry.type === 'receita' ? '+' : '-'} {formatMoney(entry.amount)}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 2, flexShrink: 0, marginLeft: 'auto' }}>
+                <span className={'money ' + (entry.type === 'receita' ? 'positive' : 'negative')} style={{ fontWeight: 650, marginRight: 6 }}>
+                  {entry.type === 'receita' ? '+' : '−'} {formatMoney(entry.amount)}
                 </span>
                 {entry.receipt_url && (
                   <button
-                    className="ghost"
+                    className="ghost icon-btn"
                     onClick={() =>
                       openReceipt(entry.receipt_url).catch((err) => avisar({ titulo: 'Não foi possível abrir a nota', mensagem: err.message }))
                     }
                     title="Ver foto da nota fiscal"
+                    aria-label="Ver foto da nota fiscal"
                   >
-                    📎 Nota
+                    <Paperclip size={16} />
                   </button>
                 )}
                 {entry._pendente ? (
-                  <button
-                    className="ghost danger"
-                    title={entry._erro || 'Ainda não foi enviado'}
-                    onClick={async () => {
-                      const ok = await confirmar({
-                        titulo: 'Descartar este lançamento?',
-                        mensagem: 'Ele ainda não foi enviado e some deste aparelho.',
-                        confirmar: 'Descartar',
-                        cancelar: 'Manter',
-                        perigo: true
-                      });
-                      if (ok) descartar(entry.id);
-                    }}
-                  >
+                  <button className="ghost danger" title={entry._erro || 'Ainda não foi enviado'} onClick={() => descartarPendente(entry)}>
                     Descartar
                   </button>
                 ) : (
                   <>
-                    <button className="ghost" onClick={() => startEdit(entry)}>
-                      Editar
+                    <button className="ghost icon-btn" onClick={() => startEdit(entry)} aria-label="Editar lançamento" title="Editar">
+                      <Pencil size={16} />
                     </button>
-                    <button className="ghost danger" onClick={() => handleDelete(entry.id)}>
-                      Excluir
+                    <button className="ghost danger icon-btn" onClick={() => handleDelete(entry.id)} aria-label="Excluir lançamento" title="Excluir">
+                      <Trash2 size={16} />
                     </button>
                   </>
                 )}
@@ -336,6 +342,29 @@ export default function Entries() {
             </div>
           );
         })}
+      </div>
+
+      <div className="panel">
+        <div className="panel-title">
+          <div className="label">Exportar para o contador</div>
+        </div>
+        <div className="form-row">
+          <div className="field">
+            <label htmlFor="e-xi">De</label>
+            <input id="e-xi" type="date" value={expInicio} onChange={(e) => setExpInicio(e.target.value)} />
+          </div>
+          <div className="field">
+            <label htmlFor="e-xf">Até</label>
+            <input id="e-xf" type="date" value={expFim} onChange={(e) => setExpFim(e.target.value)} />
+          </div>
+        </div>
+        <button type="button" onClick={handleExport} disabled={exportando}>
+          <FileSpreadsheet size={16} /> {exportando ? 'Gerando planilha…' : 'Exportar Excel'}
+        </button>
+        <p className="muted" style={{ margin: '8px 0 0', fontSize: 12 }}>
+          Receitas e gastos do período (em branco = tudo), com totais.
+        </p>
+        {expMsg && <p className="error-text">{expMsg}</p>}
       </div>
     </div>
   );

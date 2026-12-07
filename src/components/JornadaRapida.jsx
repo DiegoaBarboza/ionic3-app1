@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Play, RotateCcw, Square } from 'lucide-react';
 import { updateProject } from '../data/projects.js';
 import { almocoMinutos, todayLocal } from '../lib/calc.js';
 import { confirmar } from '../lib/dialogo.js';
@@ -24,8 +25,8 @@ const HORAS_COM_ALMOCO = 6;
  * - Cronômetro: "Iniciar" grava o instante no projeto (projects.cronometro_inicio,
  *   então continua valendo se fechar o app ou trocar de aparelho); "Parar"
  *   preenche o formulário com data, início e fim pra você revisar e salvar.
- * - Repetir a última jornada: copia horário, almoço, deslocamento e área da
- *   jornada mais recente, com a data de hoje (a descrição fica em branco).
+ * - Repetir a última jornada: copia horário, almoço e área da jornada mais
+ *   recente, com a data de hoje (descrição e deslocamento ficam em branco).
  */
 export default function JornadaRapida({ project, hours, setProject, onFill }) {
   const inicio = project.cronometro_inicio ? new Date(project.cronometro_inicio) : null;
@@ -105,31 +106,38 @@ export default function JornadaRapida({ project, hours, setProject, onFill }) {
       end_time: ultima.end_time?.slice(0, 5) || '17:00',
       almoco_minutos: almocoMinutos(ultima),
       description: '',
-      km_ida: ultima.km_ida || '',
-      km_volta: ultima.km_volta || '',
-      valor_km: ultima.valor_km || '',
-      pedagio: ultima.pedagio || '',
+      // deslocamento/pedágio NÃO são copiados: dia sem viagem herdava reembolso
+      // sem perceber. O formulário oferece "Igual à última" pra quem repetiu a viagem.
       stage_id: ultima.stage_id || ''
     });
   }
 
   return (
-    <div className="panel" style={{ marginBottom: 16 }}>
+    <div
+      className="panel"
+      style={{
+        marginBottom: 16,
+        ...(inicio ? { borderColor: '#fde2bd', background: 'linear-gradient(180deg, #fffaf0, #ffffff)' } : null)
+      }}
+    >
       {inicio ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <div style={{ flex: '1 1 200px' }}>
-            <div className="label">⏱️ Jornada em andamento</div>
-            <div className="value mono" style={{ fontSize: 26, fontWeight: 600, color: 'var(--accent)' }}>
+            <div className="label" style={{ color: 'var(--warning)', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ width: 8, height: 8, borderRadius: 99, background: 'var(--signal)', display: 'inline-block' }} />
+              Jornada em andamento
+            </div>
+            <div className="mono" style={{ fontSize: 30, fontWeight: 750, letterSpacing: '-0.02em' }}>
               {duracao(agora - inicio)}
             </div>
-            <div className="muted" style={{ fontSize: 13 }}>
+            <div className="muted">
               desde {hhmm(inicio)}
               {dataLocal(inicio) !== todayLocal() && ` de ${inicio.toLocaleDateString('pt-BR')}`}
             </div>
           </div>
           <div className="btn-row">
             <button className="primary" onClick={parar} disabled={busy}>
-              ⏹️ Parar e preencher
+              <Square size={16} fill="currentColor" /> Parar e preencher
             </button>
             <button className="ghost" onClick={descartar} disabled={busy}>
               Descartar
@@ -137,24 +145,23 @@ export default function JornadaRapida({ project, hours, setProject, onFill }) {
           </div>
         </div>
       ) : (
-        <div className="btn-row">
-          <button className="primary" onClick={iniciar} disabled={busy}>
-            ▶️ Iniciar jornada agora
-          </button>
-          {ultima && (
-            <button onClick={repetirUltima} title="Copia horário, almoço, deslocamento e área da última jornada">
-              ↺ Repetir última jornada ({ultima.start_time?.slice(0, 5)}–{ultima.end_time?.slice(0, 5)})
+        <>
+          <div className="btn-row">
+            <button className="primary" onClick={iniciar} disabled={busy} style={{ flex: '1 1 180px' }}>
+              <Play size={16} fill="currentColor" /> Iniciar jornada agora
             </button>
-          )}
-        </div>
+            {ultima && (
+              <button onClick={repetirUltima} style={{ flex: '1 1 180px' }} title="Copia horário, almoço e área da última jornada (deslocamento fica em branco)">
+                <RotateCcw size={16} /> Repetir última ({ultima.start_time?.slice(0, 5)}–{ultima.end_time?.slice(0, 5)})
+              </button>
+            )}
+          </div>
+          <p className="muted" style={{ margin: '10px 0 0', fontSize: 12.5 }}>
+            Inicie ao chegar no cliente e pare ao sair: o formulário abaixo é preenchido sozinho.
+          </p>
+        </>
       )}
       {erro && <p className="error-text" style={{ marginTop: 8 }}>{erro}</p>}
-      {!inicio && (
-        <p className="muted" style={{ marginTop: 8, fontSize: 12 }}>
-          Toque em Iniciar ao chegar no cliente e em Parar ao sair: o formulário abaixo é preenchido sozinho pra você
-          revisar, escrever a atividade e registrar.
-        </p>
-      )}
     </div>
   );
 }

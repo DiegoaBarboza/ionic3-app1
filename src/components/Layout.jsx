@@ -1,5 +1,23 @@
-import { useRef, useState } from 'react';
-import { NavLink, Outlet, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  ArrowLeftRight,
+  BarChart3,
+  ChevronLeft,
+  ClipboardCheck,
+  ClipboardList,
+  Clock,
+  Download,
+  Factory,
+  FileText,
+  LayoutDashboard,
+  LogOut,
+  MoreHorizontal,
+  Paperclip,
+  Trash2,
+  Upload
+} from 'lucide-react';
 import Logo from './Logo.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ProjectProvider, useProject } from '../context/ProjectContext.jsx';
@@ -13,14 +31,41 @@ import { listFaturas } from '../data/faturas.js';
 import { supabase } from '../lib/supabaseClient.js';
 import { confirmar, pedirTexto } from '../lib/dialogo.js';
 
-const BASE_TABS = [
-  { to: 'dashboard', label: 'Dashboard' },
-  { to: 'lancamentos', label: 'Lançamentos' },
-  { to: 'faturas', label: 'Faturas' },
-  { to: 'horas', label: 'Horas' },
-  { to: 'relatorios', label: 'Relatórios' },
-  { to: 'anexos', label: 'Anexos' }
-];
+const TAB = {
+  dashboard: { to: 'dashboard', label: 'Resumo', Icon: LayoutDashboard },
+  projeto: { to: 'projeto', label: 'Projeto', Icon: ClipboardList },
+  construcao: { to: 'construcao', label: 'Construção', Icon: Factory },
+  fatsat: { to: 'fat-sat', label: 'FAT/SAT', Icon: ClipboardCheck },
+  horas: { to: 'horas', label: 'Horas', Icon: Clock },
+  lancamentos: { to: 'lancamentos', label: 'Lançamentos', Icon: ArrowLeftRight },
+  faturas: { to: 'faturas', label: 'Faturas', Icon: FileText },
+  relatorios: { to: 'relatorios', label: 'Relatórios', Icon: BarChart3 },
+  anexos: { to: 'anexos', label: 'Anexos', Icon: Paperclip }
+};
+
+/**
+ * Abas por tipo de projeto. `principais` vão na barra inferior do celular
+ * (alcance do polegar: Horas e Lançamentos são o uso diário em campo); o
+ * resto fica em "Mais". No computador, tudo aparece na barra lateral.
+ */
+function abasDoProjeto(tipo) {
+  if (tipo === 'maquina') {
+    return {
+      todas: [TAB.dashboard, TAB.construcao, TAB.fatsat, TAB.horas, TAB.lancamentos, TAB.faturas, TAB.relatorios, TAB.anexos],
+      principais: [TAB.dashboard, TAB.horas, TAB.lancamentos, TAB.construcao]
+    };
+  }
+  if (tipo === 'servico') {
+    return {
+      todas: [TAB.dashboard, TAB.projeto, TAB.horas, TAB.lancamentos, TAB.faturas, TAB.relatorios, TAB.anexos],
+      principais: [TAB.dashboard, TAB.horas, TAB.lancamentos, TAB.faturas]
+    };
+  }
+  const todas = [TAB.dashboard, TAB.horas, TAB.lancamentos, TAB.faturas, TAB.relatorios, TAB.anexos];
+  return { todas, principais: todas.slice(0, 4) };
+}
+
+const STATUS_LABEL = { andamento: 'Em andamento', concluido: 'Concluído', arquivado: 'Arquivado' };
 
 function LayoutInner() {
   const { project, entries, hours, loading, error, reloadProject, offlineDesde } = useProject();
@@ -31,16 +76,33 @@ function LayoutInner() {
   const [restoreError, setRestoreError] = useState('');
   const [backingUp, setBackingUp] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [maisOpen, setMaisOpen] = useState(false);
+  const location = useLocation();
   // muda a cada restauração pra remontar a aba aberta com os dados novos
   const [restoreVersion, setRestoreVersion] = useState(0);
 
-  const tabs =
-    project?.tipo_projeto === 'servico'
-      ? [BASE_TABS[0], { to: 'projeto', label: 'Projeto' }, ...BASE_TABS.slice(1)]
-      : project?.tipo_projeto === 'maquina'
-        ? [BASE_TABS[0], { to: 'construcao', label: 'Construção' }, { to: 'fat-sat', label: 'FAT/SAT' }, ...BASE_TABS.slice(1)]
-        : BASE_TABS;
+  const { todas, principais } = abasDoProjeto(project?.tipo_projeto);
+  const secundarias = todas.filter((t) => !principais.includes(t));
+  const abaAtual = todas.find((t) => location.pathname.endsWith('/' + t.to));
+  const maisAtivo = !!abaAtual && secundarias.includes(abaAtual);
+
+  // a faixa de "sem internet" sobe pra não ficar em cima da barra inferior
+  useEffect(() => {
+    document.body.classList.add('has-bottomnav');
+    return () => document.body.classList.remove('has-bottomnav');
+  }, []);
+
+  useEffect(() => {
+    setMaisOpen(false);
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    document.title = project ? `${project.name} · Zentro` : 'Zentro Projects';
+    return () => {
+      document.title = 'Zentro Projects';
+    };
+  }, [project?.name]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function handleBackupDownload() {
     setBackingUp(true);
@@ -122,94 +184,118 @@ function LayoutInner() {
     }
   }
 
+  const acoes = project && (
+    <>
+      <button className="sheet-item" onClick={() => { setMaisOpen(false); handleBackupDownload(); }} disabled={backingUp}>
+        <Download size={18} /> {backingUp ? 'Gerando backup…' : 'Backup do projeto'}
+      </button>
+      <button className="sheet-item" onClick={() => { setMaisOpen(false); fileInputRef.current?.click(); }} disabled={restoring}>
+        <Upload size={18} /> {restoring ? 'Restaurando…' : 'Restaurar backup'}
+      </button>
+      <button className="sheet-item danger" onClick={() => { setMaisOpen(false); handleDeleteProject(); }} disabled={deleting}>
+        <Trash2 size={18} /> {deleting ? 'Excluindo…' : 'Excluir projeto'}
+      </button>
+      <button className="sheet-item" onClick={() => { setMaisOpen(false); signOut(); }}>
+        <LogOut size={18} /> Sair da conta
+      </button>
+    </>
+  );
+
+  const subtitulo = project ? [project.client_name, project.location].filter(Boolean).join(' · ') : '';
+
   return (
     <div className="app-shell">
-      <div className="main-area">
-        <div className="topbar">
-          <div className="topbar-left">
-            <button className="ghost icon-btn" onClick={() => navigate('/')} title="Voltar para projetos">
-              ←
-            </button>
-            <span className="project-name">{project ? project.name : loading ? 'Carregando…' : ''}</span>
+      <aside className="sidebar" aria-label="Navegação do projeto">
+        <Logo height={30} />
+        <button className="sidebar-back" onClick={() => navigate('/')}>
+          <ChevronLeft size={16} /> Todos os projetos
+        </button>
+        {project && (
+          <div className="sidebar-project">
+            <strong>{project.name}</strong>
+            {subtitulo && <span className="muted">{subtitulo}</span>}
           </div>
-          <div className="topbar-right">
-            <Logo withText={false} height={28} />
-            {project && (
-              <div className="menu-wrap">
-                <button className="ghost icon-btn" onClick={() => setMenuOpen((v) => !v)} title="Mais opções">
-                  ⋮
-                </button>
-                {menuOpen && (
-                  <>
-                    <div className="menu-overlay" onClick={() => setMenuOpen(false)} />
-                    <div className="menu-dropdown">
-                      <button
-                        className="menu-item"
-                        onClick={() => {
-                          setMenuOpen(false);
-                          handleBackupDownload();
-                        }}
-                        disabled={backingUp}
-                      >
-                        {backingUp ? 'Gerando backup…' : '⬇️ Backup do projeto'}
-                      </button>
-                      <button
-                        className="menu-item"
-                        onClick={() => {
-                          fileInputRef.current?.click();
-                          setMenuOpen(false);
-                        }}
-                        disabled={restoring}
-                      >
-                        {restoring ? 'Restaurando…' : '⬆️ Restaurar backup'}
-                      </button>
-                      <button
-                        className="menu-item danger"
-                        onClick={() => {
-                          setMenuOpen(false);
-                          handleDeleteProject();
-                        }}
-                        disabled={deleting}
-                      >
-                        {deleting ? 'Excluindo…' : '🗑️ Excluir projeto'}
-                      </button>
-                      <button
-                        className="menu-item danger"
-                        onClick={() => {
-                          setMenuOpen(false);
-                          signOut();
-                        }}
-                      >
-                        Sair
-                      </button>
-                    </div>
-                  </>
-                )}
-                <input ref={fileInputRef} type="file" accept="application/json" hidden onChange={handleRestoreFile} />
-              </div>
-            )}
-          </div>
-        </div>
-        <div className="tabbar">
-          {tabs.map((tab) => (
-            <NavLink key={tab.to} to={tab.to} className={({ isActive }) => 'tab-link' + (isActive ? ' active' : '')}>
-              {tab.label}
+        )}
+        <nav style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          {todas.map(({ to, label, Icon }) => (
+            <NavLink key={to} to={to} className={({ isActive }) => 'sidebar-link' + (isActive ? ' active' : '')}>
+              <Icon size={18} strokeWidth={2} /> {label}
             </NavLink>
           ))}
-        </div>
-        <div className="content">
+        </nav>
+        <div className="sidebar-foot">{acoes}</div>
+      </aside>
+
+      <div className="main-area">
+        <header className="topbar project-topbar">
+          <div className="topbar-left">
+            <button className="ghost icon-btn back-btn" onClick={() => navigate('/')} aria-label="Voltar para projetos">
+              <ArrowLeft size={20} />
+            </button>
+            <div className="topbar-title">
+              <span className="project-name">{project ? project.name : loading ? 'Carregando…' : ''}</span>
+              {subtitulo && <span className="project-sub">{subtitulo}</span>}
+            </div>
+          </div>
+          <div className="topbar-right">
+            {project?.status && project.status !== 'andamento' && (
+              <span className={'badge' + (project.status === 'concluido' ? ' positive' : '')}>{STATUS_LABEL[project.status]}</span>
+            )}
+          </div>
+        </header>
+
+        <main className="content">
           {offlineDesde && (
-            <p className="muted" style={{ marginBottom: 10, fontSize: 13 }}>
-              📴 Sem internet — mostrando os dados salvos neste aparelho em{' '}
-              {new Date(offlineDesde).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}.
-            </p>
+            <div className="callout warning">
+              <span className="callout-body">
+                Sem internet. Mostrando os dados salvos neste aparelho em{' '}
+                {new Date(offlineDesde).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}.
+              </span>
+            </div>
           )}
-          {restoreError && <p className="error-text">{restoreError}</p>}
-          {error && <p className="error-text">Erro ao carregar projeto: {error}</p>}
+          {restoreError && <div className="callout danger"><span className="callout-body">{restoreError}</span></div>}
+          {error && <div className="callout danger"><span className="callout-body">Erro ao carregar projeto: {error}</span></div>}
           {!error && loading && <p className="muted">Carregando dados do projeto…</p>}
           {!error && !loading && project && <Outlet key={restoreVersion} />}
-        </div>
+        </main>
       </div>
+
+      <nav className="bottomnav" aria-label="Navegação do projeto">
+        {principais.map(({ to, label, Icon }) => (
+          <NavLink key={to} to={to} className={({ isActive }) => (isActive ? 'active' : '')}>
+            <span className="nav-ico"><Icon size={20} strokeWidth={2} /></span>
+            {label}
+          </NavLink>
+        ))}
+        <button type="button" className={maisAtivo || maisOpen ? 'active' : ''} onClick={() => setMaisOpen(true)}>
+          <span className="nav-ico"><MoreHorizontal size={20} strokeWidth={2} /></span>
+          {maisAtivo ? abaAtual.label : 'Mais'}
+        </button>
+      </nav>
+
+      {maisOpen && (
+        <>
+          <div className="sheet-fundo" onClick={() => setMaisOpen(false)} />
+          <div className="sheet" role="dialog" aria-label="Mais opções">
+            <div className="sheet-grip" />
+            <div className="sheet-title">Telas do projeto</div>
+            {secundarias.map(({ to, label, Icon }) => (
+              <button
+                key={to}
+                className={'sheet-item' + (abaAtual === TAB[to] || abaAtual?.to === to ? ' active' : '')}
+                onClick={() => navigate(to)}
+              >
+                <Icon size={18} /> {label}
+              </button>
+            ))}
+            <div className="sheet-sep" />
+            <div className="sheet-title">Projeto</div>
+            {acoes}
+          </div>
+        </>
+      )}
+
+      <input ref={fileInputRef} type="file" accept="application/json" hidden onChange={handleRestoreFile} />
     </div>
   );
 }

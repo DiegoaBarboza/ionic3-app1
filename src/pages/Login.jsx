@@ -31,7 +31,10 @@ export default function Login() {
   return (
     <div className="login-screen">
       <div className="login-box panel">
-        <Logo />
+        <Logo height={40} />
+        <p className="muted" style={{ margin: '10px 0 20px' }}>
+          Horas, gastos e faturas dos seus projetos, do escritório ao chão de fábrica.
+        </p>
         <form onSubmit={handleSubmit}>
           <div className="field">
             <label htmlFor="email">E-mail</label>
@@ -56,7 +59,7 @@ export default function Login() {
             />
           </div>
           {error && <p className="error-text">{error}</p>}
-          <button type="submit" className="primary" disabled={loading} style={{ width: '100%' }}>
+          <button type="submit" className="primary block" disabled={loading} style={{ marginTop: 4 }}>
             {loading ? 'Entrando…' : 'Entrar'}
           </button>
         </form>

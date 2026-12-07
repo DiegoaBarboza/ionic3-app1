@@ -15,7 +15,8 @@ import {
 import { useProject } from '../context/ProjectContext.jsx';
 import { updateProject } from '../data/projects.js';
 import { listPecas, resumoBom } from '../data/pecas.js';
-import { formatMoney } from '../lib/calc.js';
+import { formatHoras, formatMoney } from '../lib/calc.js';
+import { avisar } from '../lib/dialogo.js';
 import {
   computeTotals,
   monthlyBarData,
@@ -100,8 +101,12 @@ export default function Dashboard() {
   const { project, entries, hours, setProject, reloadProject } = useProject();
 
   async function saveField(field, value) {
-    const updated = await updateProject(project.id, { [field]: value });
-    setProject(updated);
+    try {
+      const updated = await updateProject(project.id, { [field]: value });
+      setProject(updated);
+    } catch (err) {
+      avisar({ titulo: 'Não foi possível salvar', mensagem: `A alteração não foi gravada: ${err.message}` });
+    }
   }
 
   const isMaquina = project.tipo_projeto === 'maquina';
@@ -128,9 +133,140 @@ export default function Dashboard() {
   const pieData = pieDataByCategory(entries);
   const barData = monthlyBarData(entries);
 
+  const MES_CURTO = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  const barras = barData.map((d) => {
+    const [y, m] = d.month.split('-');
+    return { ...d, month: `${MES_CURTO[Number(m) - 1]}/${y.slice(2)}` };
+  });
+  const moedaCurta = (v) =>
+    Math.abs(v) >= 1000 ? `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil` : String(v);
+  const tooltipStyle = { background: '#ffffff', border: '1px solid #e3e5ee', borderRadius: 10, boxShadow: '0 8px 24px -12px rgba(22,24,45,.3)' };
+
   return (
     <div>
-      <div className="panel" style={{ marginBottom: 16 }}>
+      <div className="grid cols-4" style={{ marginBottom: 12 }}>
+        {isMaquina ? (
+          <StatCard label="Valor fixo" value={formatMoney(project.valor_fixo_projeto)} />
+        ) : (
+          <StatCard label="Receita total" value={formatMoney(totals.receita)} tone="positive" />
+        )}
+        <StatCard label="Gastos" value={formatMoney(totals.gasto)} tone="negative" />
+        <StatCard
+          label={isMaquina ? 'Lucro projetado' : 'Lucro'}
+          value={formatMoney(lucro)}
+          tone={lucro >= 0 ? 'positive' : 'negative'}
+        />
+        {isMaquina ? (
+          <StatCard label="Recebido" value={formatMoney(totals.receita)} tone="positive" />
+        ) : (
+          <StatCard label="Horas" value={`${formatHoras(horasConsumidas)} / ${formatHoras(horasVendidas)}`} />
+        )}
+      </div>
+
+      <div className="grid cols-2" style={{ marginBottom: 16 }}>
+        <div className="panel">
+          <div className="label">A receber</div>
+          <div className={'money' + (aReceber > 0 ? ' positive' : '')} style={{ fontSize: 28, fontWeight: 750, margin: '4px 0 6px' }}>
+            {formatMoney(Math.max(0, aReceber))}
+          </div>
+          <p className="muted" style={{ margin: 0 }}>
+            {isMaquina
+              ? 'Valor fixo ainda não recebido.'
+              : `${formatHoras(horasConsumidas)} × ${formatMoney(project.hourly_rate)} menos os pagamentos recebidos.`}{' '}
+            Só receitas do tipo <strong>Pagamento</strong> abatem esse valor.
+          </p>
+        </div>
+        {!isMaquina ? (
+          <div className="panel">
+            <div className="panel-title" style={{ marginBottom: 8 }}>
+              <div className="label">Contrato de horas</div>
+              <span className="muted mono">{horasVendidas > 0 ? `${pct.toFixed(0)}%` : 'sem teto'}</span>
+            </div>
+            <div style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }} className="mono">
+              {formatHoras(horasConsumidas)} <span className="muted" style={{ fontSize: 14, fontWeight: 500 }}>de {formatHoras(horasVendidas)}</span>
+            </div>
+            <div className={'progress' + (pct >= 100 ? ' danger' : pct >= 80 ? ' warn' : '')}>
+              <span style={{ width: `${pct}%` }} />
+            </div>
+            <p className="muted" style={{ margin: '8px 0 0' }}>
+              Restam {formatHoras(Math.max(0, horasVendidas - horasConsumidas))}
+            </p>
+          </div>
+        ) : (
+          <div className="panel">
+            <div className="label" style={{ marginBottom: 6 }}>Construção</div>
+            <p className="muted" style={{ margin: 0 }}>
+              Etapas, equipe, horas por área, peças e cronograma ficam na tela <strong>Construção</strong>.
+            </p>
+          </div>
+        )}
+      </div>
+
+      {isMaquina && bom && (
+        <CustoPrevisto bom={bom} gasto={totals.gasto} valorFixo={Number(project.valor_fixo_projeto) || 0} />
+      )}
+
+      <div className="grid cols-2" style={{ marginBottom: 16 }}>
+        <div className="panel">
+          <div className="label" style={{ marginBottom: 12 }}>
+            Gastos por categoria
+          </div>
+          {pieData.length === 0 ? (
+            <p className="muted">Sem gastos lançados ainda.</p>
+          ) : (
+            <div style={{ width: '100%', height: 260 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={pieData}
+                    dataKey="value"
+                    nameKey="name"
+                    innerRadius={58}
+                    outerRadius={92}
+                    paddingAngle={2}
+                    isAnimationActive={false}
+                  >
+                    {pieData.map((entry, i) => (
+                      <Cell key={i} fill={entry.color} stroke="#ffffff" strokeWidth={2} />
+                    ))}
+                  </Pie>
+                  <Tooltip formatter={(value) => formatMoney(value)} contentStyle={tooltipStyle} />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
+
+        <div className="panel">
+          <div className="label" style={{ marginBottom: 12 }}>
+            Receita × gasto por mês
+          </div>
+          {barras.length === 0 ? (
+            <p className="muted">Sem lançamentos ainda.</p>
+          ) : (
+            <div style={{ width: '100%', height: 260 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={barras} margin={{ left: -8, right: 4 }}>
+                  <CartesianGrid vertical={false} stroke="#eceef5" />
+                  <XAxis dataKey="month" tick={{ fill: '#5d6178', fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fill: '#8a8ea6', fontSize: 11 }} tickFormatter={moedaCurta} axisLine={false} tickLine={false} width={56} />
+                  <Tooltip formatter={(value) => formatMoney(value)} contentStyle={tooltipStyle} cursor={{ fill: 'rgba(79,70,229,0.06)' }} />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Bar dataKey="receita" name="Receita" fill="#0f7b53" radius={[6, 6, 0, 0]} maxBarSize={36} isAnimationActive={false} />
+                  <Bar dataKey="gasto" name="Gasto" fill="#e5484d" radius={[6, 6, 0, 0]} maxBarSize={36} isAnimationActive={false} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="panel">
+        <div className="panel-title">
+          <div className="label">Dados do projeto</div>
+          <span className="muted" style={{ fontSize: 12 }}>toque no campo para editar</span>
+        </div>
         <div className="form-row">
           <div className="field">
             <label>Nome do projeto</label>
@@ -152,11 +288,7 @@ export default function Dashboard() {
           </div>
           <div className="field">
             <label>Contato do cliente</label>
-            <InlineField
-              value={project.client_contact}
-              placeholder="—"
-              onSave={(v) => saveField('client_contact', v)}
-            />
+            <InlineField value={project.client_contact} placeholder="—" onSave={(v) => saveField('client_contact', v)} />
           </div>
           <div className="field">
             <label>Situação</label>
@@ -166,118 +298,6 @@ export default function Dashboard() {
               <option value="arquivado">Arquivado</option>
             </select>
           </div>
-        </div>
-      </div>
-
-      <div className="grid cols-4" style={{ marginBottom: 16 }}>
-        {isMaquina ? (
-          <StatCard label="Valor fixo do projeto" value={formatMoney(project.valor_fixo_projeto)} />
-        ) : (
-          <StatCard label="Receita total" value={formatMoney(totals.receita)} tone="positive" />
-        )}
-        <StatCard label="Gastos totais" value={formatMoney(totals.gasto)} tone="negative" />
-        <StatCard
-          label={isMaquina ? 'Lucro projetado' : 'Lucro do projeto'}
-          value={formatMoney(lucro)}
-          tone={lucro >= 0 ? 'positive' : 'negative'}
-        />
-        {isMaquina ? (
-          <StatCard label="Recebido até agora" value={formatMoney(totals.receita)} tone="positive" />
-        ) : (
-          <StatCard label="Horas consumidas / vendidas" value={`${horasConsumidas}h / ${horasVendidas}h`} />
-        )}
-      </div>
-
-      <div className="panel" style={{ marginBottom: 16 }}>
-        <div className="label">Receita a receber</div>
-        <div className={'money' + (aReceber > 0 ? ' positive' : '')} style={{ fontSize: 28, fontWeight: 600, marginTop: 4 }}>
-          {formatMoney(Math.max(0, aReceber))}
-        </div>
-        <p className="muted" style={{ marginTop: 6 }}>
-          {isMaquina
-            ? 'Valor fixo do projeto ainda não recebido. Lance uma receita do tipo "Pagamento" quando o cliente pagar para abater esse valor — outros tipos de receita (adiantamento, reembolso…) não abatem.'
-            : `Horas já lançadas (${horasConsumidas}h × ${formatMoney(project.hourly_rate)}) ainda não recebidas. Lance uma receita do tipo "Pagamento" quando o cliente pagar para abater esse valor — outros tipos de receita (adiantamento, reembolso…) não abatem.`}
-        </p>
-      </div>
-
-      {!isMaquina && (
-        <div className="panel" style={{ marginBottom: 16 }}>
-          <div className="label" style={{ marginBottom: 8 }}>
-            Consumo de horas do contrato ({pct.toFixed(0)}%)
-          </div>
-          <div className={'progress' + (pct >= 90 ? ' danger' : '')}>
-            <span style={{ width: `${pct}%` }} />
-          </div>
-        </div>
-      )}
-      {isMaquina && bom && (
-        <CustoPrevisto bom={bom} gasto={totals.gasto} valorFixo={Number(project.valor_fixo_projeto) || 0} />
-      )}
-      {isMaquina && (
-        <p className="muted" style={{ marginBottom: 16 }}>
-          Etapas, equipe, horas por área e cronograma ficam na aba <strong>Construção</strong>.
-        </p>
-      )}
-
-      <div className="grid cols-2">
-        <div className="panel">
-          <div className="label" style={{ marginBottom: 12 }}>
-            Gastos por categoria
-          </div>
-          {pieData.length === 0 ? (
-            <p className="muted">Sem gastos lançados ainda.</p>
-          ) : (
-            <div style={{ width: '100%', height: 260 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={pieData}
-                    dataKey="value"
-                    nameKey="name"
-                    innerRadius={50}
-                    outerRadius={90}
-                    paddingAngle={2}
-                    isAnimationActive={false}
-                  >
-                    {pieData.map((entry, i) => (
-                      <Cell key={i} fill={entry.color} stroke="var(--panel)" />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    formatter={(value) => formatMoney(value)}
-                    contentStyle={{ background: '#ffffff', border: '1px solid #d7e0e8', borderRadius: 8 }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </div>
-
-        <div className="panel">
-          <div className="label" style={{ marginBottom: 12 }}>
-            Receita vs. gasto por mês
-          </div>
-          {barData.length === 0 ? (
-            <p className="muted">Sem lançamentos ainda.</p>
-          ) : (
-            <div style={{ width: '100%', height: 260 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={barData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#d7e0e8" />
-                  <XAxis dataKey="month" tick={{ fill: '#5b6b7a', fontSize: 12 }} />
-                  <YAxis tick={{ fill: '#5b6b7a', fontSize: 12 }} />
-                  <Tooltip
-                    formatter={(value) => formatMoney(value)}
-                    contentStyle={{ background: '#ffffff', border: '1px solid #d7e0e8', borderRadius: 8 }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="receita" name="Receita" fill="#15803d" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                  <Bar dataKey="gasto" name="Gasto" fill="#dc2626" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          )}
         </div>
       </div>
     </div>

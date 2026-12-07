@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -178,13 +179,16 @@ export default function Cadastros() {
   }
 
   return (
-    <div className="content" style={{ maxWidth: 900 }}>
-      <div className="topbar" style={{ marginBottom: 20, borderRadius: 'var(--radius)' }}>
-        <button className="ghost icon-btn" onClick={() => navigate('/')} title="Voltar">
-          ←
+    <div className="home" style={{ maxWidth: 900 }}>
+      <header className="home-header" style={{ justifyContent: 'flex-start' }}>
+        <button className="ghost icon-btn" onClick={() => navigate('/')} aria-label="Voltar para projetos">
+          <ArrowLeft size={20} />
         </button>
-        <span style={{ fontWeight: 700 }}>Cadastros · Fornecedores &amp; Equipe</span>
-      </div>
+        <div className="topbar-title">
+          <span className="project-name">Fornecedores e equipe</span>
+          <span className="project-sub">Cadastros usados em todos os projetos</span>
+        </div>
+      </header>
 
       <p className="muted" style={{ marginBottom: 16 }}>
         Esses cadastros são únicos e reaproveitados em todos os projetos de construção de máquinas.

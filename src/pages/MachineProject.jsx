@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useProject } from '../context/ProjectContext.jsx';
 import {
   ensureStagesSeeded,
@@ -22,7 +22,7 @@ import {
 } from '../data/encomendas.js';
 import { PECA_STATUS, createPeca, custoPeca, deletePeca, listPecas, pecaStatusInfo, resumoBom, updatePeca } from '../data/pecas.js';
 import MoneyInput from '../components/MoneyInput.jsx';
-import { formatDate, formatMoney, todayLocal } from '../lib/calc.js';
+import { formatDate, formatHoras, formatMoney, todayLocal } from '../lib/calc.js';
 import { confirmar } from '../lib/dialogo.js';
 
 const emptyEncomenda = {
@@ -257,6 +257,8 @@ export default function MachineProject() {
   const [pecas, setPecas] = useState([]);
   const [pecaForm, setPecaForm] = useState(emptyPeca);
   const [editingPecaId, setEditingPecaId] = useState(null);
+  const pecaFormRef = useRef(null);
+  const encomendaFormRef = useRef(null);
   const [savingPeca, setSavingPeca] = useState(false);
 
   useEffect(() => {
@@ -362,6 +364,7 @@ export default function MachineProject() {
 
   function startEdit(e) {
     setEditingId(e.id);
+    setTimeout(() => encomendaFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
     setForm({
       descricao: e.descricao || '',
       fornecedor_id: e.fornecedor_id || '',
@@ -415,6 +418,7 @@ export default function MachineProject() {
 
   function startEditPeca(p) {
     setEditingPecaId(p.id);
+    setTimeout(() => pecaFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
     setPecaForm({
       item: p.item || '',
       quantidade: p.quantidade ?? 1,
@@ -482,11 +486,11 @@ export default function MachineProject() {
         </div>
         <div className="stat-card">
           <div className="label">Horas orçadas</div>
-          <div className="value mono">{totalOrcado}h</div>
+          <div className="value mono">{formatHoras(totalOrcado)}</div>
         </div>
         <div className="stat-card">
           <div className="label">Horas apontadas</div>
-          <div className="value mono">{totalApontado}h</div>
+          <div className="value mono">{formatHoras(totalApontado)}</div>
         </div>
       </div>
 
@@ -620,7 +624,7 @@ export default function MachineProject() {
                       <span style={{ width: `${pct}%`, background: over ? 'var(--negative)' : stage.color }} />
                     </div>
                     <p className="muted" style={{ marginBottom: 10 }}>
-                      {apontado}h apontadas de {orcado}h orçadas{over ? ' — estourou o orçado' : ''}
+                      {formatHoras(apontado)} apontadas de {formatHoras(orcado)} orçadas{over ? ' — estourou o orçado' : ''}
                     </p>
                   </>
                 )}
@@ -635,7 +639,8 @@ export default function MachineProject() {
         </div>
       )}
 
-      <form className="panel" onSubmit={handlePecaSubmit} style={{ marginBottom: 16 }}>
+      <form ref={pecaFormRef} className="panel" onSubmit={handlePecaSubmit} style={{ marginBottom: 16, scrollMarginTop: 80 }}>
+        {editingPecaId && <div className="callout brand"><span className="callout-body"><strong>Editando peça.</strong> Nada muda até você salvar.</span></div>}
         <div className="label" style={{ marginBottom: 10 }}>
           Lista de peças (BOM)
         </div>
@@ -822,7 +827,8 @@ export default function MachineProject() {
         )}
       </div>
 
-      <form className="panel" onSubmit={handleEncomendaSubmit} style={{ marginBottom: 16 }}>
+      <form ref={encomendaFormRef} className="panel" onSubmit={handleEncomendaSubmit} style={{ marginBottom: 16, scrollMarginTop: 80 }}>
+        {editingId && <div className="callout brand"><span className="callout-body"><strong>Editando encomenda.</strong> Nada muda até você salvar.</span></div>}
         <div className="label" style={{ marginBottom: 10 }}>
           Compras &amp; Usinagem Externa
         </div>

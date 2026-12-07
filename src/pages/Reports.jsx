@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useProject } from '../context/ProjectContext.jsx';
-import { formatMoney } from '../lib/calc.js';
+import { formatHoras, formatMoney } from '../lib/calc.js';
 import { computeTotals, rankingByCategory, receitaAReceber, sumHours, sumPagamentos } from '../lib/aggregate.js';
 import StatCard from '../components/StatCard.jsx';
 
@@ -63,7 +63,7 @@ export default function Reports() {
         <StatCard label="Receita no período" value={formatMoney(totals.receita)} tone="positive" />
         <StatCard label="Gasto no período" value={formatMoney(totals.gasto)} tone="negative" />
         <StatCard label="Lucro no período" value={formatMoney(totals.lucro)} tone={totals.lucro >= 0 ? 'positive' : 'negative'} />
-        <StatCard label="Horas no período" value={`${horasPeriodo}h`} />
+        <StatCard label="Horas no período" value={formatHoras(horasPeriodo)} />
       </div>
 
       <div className="grid cols-2">
@@ -99,7 +99,7 @@ export default function Reports() {
               </div>
               <div className="list-row">
                 <span className="muted">Horas lançadas (total geral)</span>
-                <span className="mono">{horasConsumidasTotal}h</span>
+                <span className="mono">{formatHoras(horasConsumidasTotal)}</span>
               </div>
               <div className="list-row">
                 <span className="muted">Recebido (todas as receitas)</span>
@@ -125,11 +125,11 @@ export default function Reports() {
               </div>
               <div className="list-row">
                 <span className="muted">Horas vendidas no contrato</span>
-                <span className="mono">{vendidas}h</span>
+                <span className="mono">{formatHoras(vendidas)}</span>
               </div>
               <div className="list-row">
                 <span className="muted">Horas consumidas (total geral)</span>
-                <span className="mono">{horasConsumidasTotal}h</span>
+                <span className="mono">{formatHoras(horasConsumidasTotal)}</span>
               </div>
               <div className="list-row">
                 <span className="muted">Valor total do contrato</span>

@@ -58,7 +58,7 @@ export default function StatusConexao() {
   let texto = null;
   let cor = 'var(--accent)';
   if (!online) {
-    cor = '#475569';
+    cor = '#3f4259';
     texto = aguardando
       ? `📴 Sem internet — ${aguardando} ${aguardando > 1 ? 'lançamentos guardados' : 'lançamento guardado'} no aparelho, envio automático quando o sinal voltar`
       : '📴 Sem internet — dá pra lançar horas e gastos; eles são enviados quando o sinal voltar';
@@ -67,7 +67,7 @@ export default function StatusConexao() {
   } else if (aguardando) {
     texto = `⏳ ${aguardando} ${aguardando > 1 ? 'lançamentos aguardando' : 'lançamento aguardando'} envio`;
   } else if (ultimoEnvio) {
-    cor = '#15803d';
+    cor = 'var(--positive)';
     texto = `✓ ${ultimoEnvio} ${ultimoEnvio > 1 ? 'lançamentos enviados' : 'lançamento enviado'}`;
   }
   if (comErro) {
@@ -77,27 +77,7 @@ export default function StatusConexao() {
   if (!texto) return null;
 
   return (
-    <div
-      role="status"
-      style={{
-        position: 'fixed',
-        left: 12,
-        right: 12,
-        bottom: 12,
-        zIndex: 50,
-        margin: '0 auto',
-        maxWidth: 640,
-        padding: '10px 14px',
-        borderRadius: 12,
-        background: cor,
-        color: '#fff',
-        fontSize: 13,
-        fontWeight: 600,
-        boxShadow: '0 8px 24px -8px rgba(20, 55, 80, 0.45)',
-        display: 'flex',
-        alignItems: 'center',
-        gap: 10
-      }}
+    <div role="status" className="status-conexao" style={{ background: cor }}
     >
       <span style={{ flex: 1 }}>{texto}</span>
       {online && aguardando > 0 && !enviando && (

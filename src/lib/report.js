@@ -1,4 +1,4 @@
-import { almocoMinutos, calcReembolso, formatAlmoco, formatDate, formatMoney } from './calc.js';
+import { almocoMinutos, calcReembolso, formatAlmoco, formatDate, formatHoras, formatMoney } from './calc.js';
 import { LOGO_DATA_URI } from './logo.js';
 
 function escapeHtml(str) {
@@ -25,7 +25,7 @@ export function buildHoursReportHtml({ project, hours, periodStart, periodEnd })
         <td>${escapeHtml(h.start_time)}</td>
         <td>${escapeHtml(h.end_time)}</td>
         <td>${formatAlmoco(almocoMinutos(h))}</td>
-        <td>${h.hours}h</td>
+        <td>${formatHoras(h.hours)}</td>
         <td>${escapeHtml(h.description)}</td>
         ${temDeslocamento ? `<td class="nowrap">${Number(h.km_ida) > 0 ? `${Number(h.km_ida)} km` : '—'}</td><td class="nowrap">${Number(h.km_volta) > 0 ? `${Number(h.km_volta)} km` : '—'}</td><td class="nowrap">${Number(h.pedagio) > 0 ? formatMoney(Number(h.pedagio)) : '—'}</td>` : ''}
       </tr>`
@@ -62,7 +62,7 @@ export function buildHoursReportHtml({ project, hours, periodStart, periodEnd })
       <div><span class="info-label">Cliente</span>${escapeHtml(project.client_name) || '—'}</div>
       <div><span class="info-label">Local</span>${escapeHtml(project.location) || '—'}</div>
       <div><span class="info-label">Contato do cliente</span>${escapeHtml(project.client_contact) || '—'}</div>
-      <div><span class="info-label">Valor da hora</span>R$ ${Number(project.hourly_rate || 0).toFixed(2)}</div>
+      <div><span class="info-label">Valor da hora</span>${formatMoney(project.hourly_rate)}</div>
     </div>
 
     <table>
@@ -72,7 +72,7 @@ export function buildHoursReportHtml({ project, hours, periodStart, periodEnd })
       <tbody>${rows || `<tr><td colspan="${temDeslocamento ? 9 : 6}">Sem jornadas neste período.</td></tr>`}</tbody>
     </table>
 
-    <div class="stat-pill">Total de horas: <strong>${totalHoras}h</strong></div>
+    <div class="stat-pill">Total de horas: <strong>${formatHoras(totalHoras)}</strong></div>
     <div class="signatures">
       <div class="signature-line">Responsável técnico</div>
       <div class="signature-line">Cliente</div>
@@ -96,7 +96,7 @@ export function buildActivityReportHtml({ project, hours }) {
       (h) => `
       <tr>
         <td>${formatDate(h.date)}</td>
-        <td>${h.hours}h</td>
+        <td>${formatHoras(h.hours)}</td>
         <td>${escapeHtml(h.description)}</td>
       </tr>`
     )
@@ -146,7 +146,7 @@ export function buildActivityReportHtml({ project, hours }) {
       <thead><tr><th>Data</th><th>Horas</th><th>Descrição</th></tr></thead>
       <tbody>${rows || '<tr><td colspan="3">Sem jornadas registradas.</td></tr>'}</tbody>
     </table>
-    <div class="stat-pill">Total de horas: <strong>${totalHoras}h</strong></div>
+    <div class="stat-pill">Total de horas: <strong>${formatHoras(totalHoras)}</strong></div>
 
     ${section('Pendências', project.relatorio_pendencias)}
     ${section('Sugestões', project.relatorio_sugestoes)}
