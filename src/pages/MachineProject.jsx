@@ -495,7 +495,7 @@ export default function MachineProject() {
       </div>
 
       {(etapasAtrasadas.length > 0 || encomendasAtrasadas.length > 0) && (
-        <div className="panel" style={{ marginBottom: 16, borderColor: 'rgba(220, 38, 38, 0.4)' }}>
+        <div className="panel" style={{ marginBottom: 16, borderColor: 'rgba(248, 113, 113, 0.4)' }}>
           <div className="label" style={{ color: 'var(--negative)', marginBottom: 6 }}>
             ⚠️ Atenção
           </div>

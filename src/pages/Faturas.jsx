@@ -1,3 +1,4 @@
+import { AlertTriangle, CheckCircle2, FileText } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useProject } from '../context/ProjectContext.jsx';
 import {
@@ -208,13 +209,15 @@ export default function Faturas() {
   return (
     <div>
       <div className="grid cols-3" style={{ marginBottom: 16 }}>
-        <StatCard label="Em aberto" value={formatMoney(resumo.aberto)} />
+        <StatCard label="Em aberto" value={formatMoney(resumo.aberto)} icon={FileText} color={'#8b87ff'} />
         <StatCard
           label={resumo.qtdAtrasadas ? `Atrasado (${resumo.qtdAtrasadas})` : 'Atrasado'}
           value={formatMoney(resumo.atrasado)}
           tone={resumo.atrasado > 0 ? 'negative' : undefined}
+          icon={AlertTriangle}
+          color={'#f87171'}
         />
-        <StatCard label="Recebido em faturas" value={formatMoney(resumo.pago)} tone="positive" />
+        <StatCard label="Recebido em faturas" value={formatMoney(resumo.pago)} tone="positive" icon={CheckCircle2} color={'#34d399'} />
       </div>
 
       <form className="panel" onSubmit={handleSubmit} style={{ marginBottom: 16 }}>

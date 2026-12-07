@@ -5,6 +5,7 @@ import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import Dialogos from './components/Dialogos.jsx';
 import '@fontsource-variable/inter';
+import '@fontsource-variable/sora';
 import './index.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(

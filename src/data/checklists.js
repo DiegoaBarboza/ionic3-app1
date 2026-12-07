@@ -74,9 +74,9 @@ export const MODELO_CHECKLIST = {
 };
 
 export const RESULTADOS = [
-  { value: 'ok', label: 'OK', color: '#15803d' },
-  { value: 'nok', label: 'Não OK', color: '#dc2626' },
-  { value: 'na', label: 'N/A', color: '#64748b' }
+  { value: 'ok', label: 'OK', color: '#34d399' },
+  { value: 'nok', label: 'Não OK', color: '#f87171' },
+  { value: 'na', label: 'N/A', color: '#94a3b8' }
 ];
 
 export const PARECERES = [

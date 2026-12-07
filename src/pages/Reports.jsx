@@ -1,3 +1,4 @@
+import { Clock, PiggyBank, TrendingDown, TrendingUp } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useProject } from '../context/ProjectContext.jsx';
 import { formatHoras, formatMoney } from '../lib/calc.js';
@@ -60,10 +61,10 @@ export default function Reports() {
       </div>
 
       <div className="grid cols-4" style={{ marginBottom: 16 }}>
-        <StatCard label="Receita no período" value={formatMoney(totals.receita)} tone="positive" />
-        <StatCard label="Gasto no período" value={formatMoney(totals.gasto)} tone="negative" />
-        <StatCard label="Lucro no período" value={formatMoney(totals.lucro)} tone={totals.lucro >= 0 ? 'positive' : 'negative'} />
-        <StatCard label="Horas no período" value={formatHoras(horasPeriodo)} />
+        <StatCard label="Receita no período" value={formatMoney(totals.receita)} tone="positive" icon={TrendingUp} color={'#34d399'} />
+        <StatCard label="Gasto no período" value={formatMoney(totals.gasto)} tone="negative" icon={TrendingDown} color={'#f87171'} />
+        <StatCard label="Lucro no período" value={formatMoney(totals.lucro)} tone={totals.lucro >= 0 ? 'positive' : 'negative'} icon={PiggyBank} color={'#8b87ff'} />
+        <StatCard label="Horas no período" value={formatHoras(horasPeriodo)} icon={Clock} color={'#22d3ee'} />
       </div>
 
       <div className="grid cols-2">

@@ -1,3 +1,4 @@
+import { Clock, Gem, PiggyBank, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
   Bar,
@@ -140,26 +141,28 @@ export default function Dashboard() {
   });
   const moedaCurta = (v) =>
     Math.abs(v) >= 1000 ? `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil` : String(v);
-  const tooltipStyle = { background: '#ffffff', border: '1px solid #e3e5ee', borderRadius: 10, boxShadow: '0 8px 24px -12px rgba(22,24,45,.3)' };
+  const tooltipStyle = { background: '#11172d', border: '1px solid rgba(148,163,255,.2)', borderRadius: 12, boxShadow: '0 16px 40px -12px rgba(0,0,0,.8)', color: '#e9ecf8' };
 
   return (
     <div>
       <div className="grid cols-4" style={{ marginBottom: 12 }}>
         {isMaquina ? (
-          <StatCard label="Valor fixo" value={formatMoney(project.valor_fixo_projeto)} />
+          <StatCard label="Valor fixo" value={formatMoney(project.valor_fixo_projeto)} icon={Gem} color={'#fbbf24'} />
         ) : (
-          <StatCard label="Receita total" value={formatMoney(totals.receita)} tone="positive" />
+          <StatCard label="Receita total" value={formatMoney(totals.receita)} tone="positive" icon={TrendingUp} color={'#34d399'} />
         )}
-        <StatCard label="Gastos" value={formatMoney(totals.gasto)} tone="negative" />
+        <StatCard label="Gastos" value={formatMoney(totals.gasto)} tone="negative" icon={TrendingDown} color={'#f87171'} />
         <StatCard
           label={isMaquina ? 'Lucro projetado' : 'Lucro'}
           value={formatMoney(lucro)}
           tone={lucro >= 0 ? 'positive' : 'negative'}
+          icon={PiggyBank}
+          color={'#8b87ff'}
         />
         {isMaquina ? (
-          <StatCard label="Recebido" value={formatMoney(totals.receita)} tone="positive" />
+          <StatCard label="Recebido" value={formatMoney(totals.receita)} tone="positive" icon={Wallet} color={'#34d399'} />
         ) : (
-          <StatCard label="Horas" value={`${formatHoras(horasConsumidas)} / ${formatHoras(horasVendidas)}`} />
+          <StatCard label="Horas" value={`${formatHoras(horasConsumidas)} / ${formatHoras(horasVendidas)}`} icon={Clock} color={'#22d3ee'} />
         )}
       </div>
 
@@ -227,10 +230,10 @@ export default function Dashboard() {
                     isAnimationActive={false}
                   >
                     {pieData.map((entry, i) => (
-                      <Cell key={i} fill={entry.color} stroke="#ffffff" strokeWidth={2} />
+                      <Cell key={i} fill={entry.color} stroke="#0d1326" strokeWidth={3} />
                     ))}
                   </Pie>
-                  <Tooltip formatter={(value) => formatMoney(value)} contentStyle={tooltipStyle} />
+                  <Tooltip formatter={(value) => formatMoney(value)} contentStyle={tooltipStyle} itemStyle={{ color: '#e9ecf8' }} />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
                 </PieChart>
               </ResponsiveContainer>
@@ -248,13 +251,23 @@ export default function Dashboard() {
             <div style={{ width: '100%', height: 260 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={barras} margin={{ left: -8, right: 4 }}>
-                  <CartesianGrid vertical={false} stroke="#eceef5" />
-                  <XAxis dataKey="month" tick={{ fill: '#5d6178', fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: '#8a8ea6', fontSize: 11 }} tickFormatter={moedaCurta} axisLine={false} tickLine={false} width={56} />
-                  <Tooltip formatter={(value) => formatMoney(value)} contentStyle={tooltipStyle} cursor={{ fill: 'rgba(79,70,229,0.06)' }} />
+                  <defs>
+                    <linearGradient id="gReceita" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#34d399" />
+                      <stop offset="100%" stopColor="#34d399" stopOpacity={0.35} />
+                    </linearGradient>
+                    <linearGradient id="gGasto" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#f87171" />
+                      <stop offset="100%" stopColor="#f87171" stopOpacity={0.35} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.06)" strokeDasharray="4 4" />
+                  <XAxis dataKey="month" tick={{ fill: '#98a1bf', fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fill: '#69728f', fontSize: 11 }} tickFormatter={moedaCurta} axisLine={false} tickLine={false} width={56} />
+                  <Tooltip formatter={(value) => formatMoney(value)} contentStyle={tooltipStyle} cursor={{ fill: 'rgba(109,104,255,0.08)' }} itemStyle={{ color: '#e9ecf8' }} labelStyle={{ color: '#98a1bf' }} />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="receita" name="Receita" fill="#0f7b53" radius={[6, 6, 0, 0]} maxBarSize={36} isAnimationActive={false} />
-                  <Bar dataKey="gasto" name="Gasto" fill="#e5484d" radius={[6, 6, 0, 0]} maxBarSize={36} isAnimationActive={false} />
+                  <Bar dataKey="receita" name="Receita" fill="url(#gReceita)" radius={[6, 6, 0, 0]} maxBarSize={36} isAnimationActive={false} />
+                  <Bar dataKey="gasto" name="Gasto" fill="url(#gGasto)" radius={[6, 6, 0, 0]} maxBarSize={36} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

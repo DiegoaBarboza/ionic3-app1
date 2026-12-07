@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
-import { FileSpreadsheet, Paperclip, Pencil, Trash2, X } from 'lucide-react';
+import { FileSpreadsheet, Paperclip, Pencil, Trash2, TrendingDown, TrendingUp, X } from 'lucide-react';
+import StatCard from '../components/StatCard.jsx';
 import { useProject } from '../context/ProjectContext.jsx';
 import { createEntry, deleteEntry, updateEntry } from '../data/entries.js';
 import { CATEGORIES, REVENUE_CATEGORIES, categoryInfo, formatDate, formatMoney, revenueCategoryInfo, todayLocal } from '../lib/calc.js';
@@ -264,14 +265,8 @@ export default function Entries() {
       </form>
 
       <div className="grid cols-2" style={{ marginBottom: 12, gridTemplateColumns: 'repeat(2, 1fr)' }}>
-        <div className="stat-card">
-          <div className="label">Receitas</div>
-          <div className="money positive">{formatMoney(totaisFiltro.receitas)}</div>
-        </div>
-        <div className="stat-card">
-          <div className="label">Gastos</div>
-          <div className="money negative">{formatMoney(totaisFiltro.gastos)}</div>
-        </div>
+        <StatCard label="Receitas" value={formatMoney(totaisFiltro.receitas)} tone="positive" icon={TrendingUp} color="#34d399" />
+        <StatCard label="Gastos" value={formatMoney(totaisFiltro.gastos)} tone="negative" icon={TrendingDown} color="#f87171" />
       </div>
 
       <div className="page-head" style={{ alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 }}>

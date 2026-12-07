@@ -453,7 +453,7 @@ export default function Hours() {
 
         <div className="callout" style={{ background: 'var(--panel-alt)', border: '1px solid var(--border)', marginTop: 4 }}>
           <span className="callout-body">
-            <strong className="mono" style={{ fontSize: 16, color: jornadaLonga || viraNoite ? 'var(--negative)' : 'var(--text)' }}>
+            <strong className="mono" style={{ fontSize: 17, fontFamily: 'var(--font-display)', color: jornadaLonga || viraNoite ? 'var(--negative)' : 'var(--brand-light)' }}>
               {formatHoras(preview)}
             </strong>{' '}
             <span className="muted">

@@ -81,12 +81,12 @@ export function formatDateShort(dateStr) {
 }
 
 export const CATEGORIES = [
-  { value: 'combustivel', label: 'Combustível', icon: '⛽', color: '#f59e0b' },
-  { value: 'alimentacao', label: 'Alimentação', icon: '🍔', color: '#12a072' },
-  { value: 'pedagio', label: 'Pedágio', icon: '🛣️', color: '#8a8ea6' },
-  { value: 'hospedagem', label: 'Hospedagem', icon: '🏨', color: '#4f46e5' },
-  { value: 'impostos', label: 'Impostos', icon: '📋', color: '#e5484d' },
-  { value: 'diversos', label: 'Diversos', icon: '📦', color: '#a78bfa' }
+  { value: 'combustivel', label: 'Combustível', icon: '⛽', color: '#fbbf24' },
+  { value: 'alimentacao', label: 'Alimentação', icon: '🍔', color: '#34d399' },
+  { value: 'pedagio', label: 'Pedágio', icon: '🛣️', color: '#94a3b8' },
+  { value: 'hospedagem', label: 'Hospedagem', icon: '🏨', color: '#818cf8' },
+  { value: 'impostos', label: 'Impostos', icon: '📋', color: '#f87171' },
+  { value: 'diversos', label: 'Diversos', icon: '📦', color: '#c084fc' }
 ];
 
 export function categoryInfo(value) {
@@ -99,10 +99,10 @@ export function categoryInfo(value) {
  * entram na receita total/lucro do projeto, mas não quitam o valor pendente.
  */
 export const REVENUE_CATEGORIES = [
-  { value: 'pagamento', label: 'Pagamento', icon: '💰', color: '#15803d' },
-  { value: 'adiantamento', label: 'Adiantamento', icon: '⏩', color: '#2fb8dc' },
-  { value: 'reembolso', label: 'Reembolso', icon: '↩️', color: '#8b96a5' },
-  { value: 'outro', label: 'Outro', icon: '📎', color: '#a78bfa' }
+  { value: 'pagamento', label: 'Pagamento', icon: '💰', color: '#34d399' },
+  { value: 'adiantamento', label: 'Adiantamento', icon: '⏩', color: '#22d3ee' },
+  { value: 'reembolso', label: 'Reembolso', icon: '↩️', color: '#94a3b8' },
+  { value: 'outro', label: 'Outro', icon: '📎', color: '#c084fc' }
 ];
 
 export function revenueCategoryInfo(value) {

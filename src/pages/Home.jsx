@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertTriangle, Bell, BellOff, Factory, FolderOpen, LogOut, MoreVertical, Plus, Search, Upload, Users, Wrench, X } from 'lucide-react';
+import { AlertTriangle, Bell, BellOff, CalendarClock, Clock, Factory, FolderOpen, LogOut, MoreVertical, Plus, Search, Upload, Users, Wallet, Wrench, X } from 'lucide-react';
+import StatCard from '../components/StatCard.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import Logo from '../components/Logo.jsx';
 import { createProject, listProjects, restoreProjectFromBackup } from '../data/projects.js';
@@ -39,46 +40,44 @@ function semAcento(t) {
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
-function ResumoCard({ label, value, tone, detail }) {
-  return (
-    <div className="stat-card">
-      <div className="label">{label}</div>
-      <div className={tone ? `money ${tone}` : 'value mono'}>{value}</div>
-      {detail && <div className="hint">{detail}</div>}
-    </div>
-  );
-}
-
 /** Visão geral do negócio: soma de todos os projetos (a receber, atrasos, mês atual x anterior). */
 function VisaoGeral({ resumo: r }) {
   const mes = MESES[new Date().getMonth()];
   return (
     <div className="grid cols-4" style={{ marginBottom: 8 }}>
-      <ResumoCard
+      <StatCard
         label="A receber"
+        icon={Wallet}
+        color="#8b87ff"
         value={formatMoney(r.aReceber)}
-        detail={r.projetosComSaldo ? `em ${r.projetosComSaldo} projeto${r.projetosComSaldo > 1 ? 's' : ''}` : 'tudo recebido'}
+        hint={r.projetosComSaldo ? `em ${r.projetosComSaldo} projeto${r.projetosComSaldo > 1 ? 's' : ''}` : 'tudo recebido'}
       />
-      <ResumoCard
+      <StatCard
         label="Faturas atrasadas"
+        icon={AlertTriangle}
+        color="#f87171"
         value={formatMoney(r.faturasAtrasadas)}
         tone={r.qtdFaturasAtrasadas ? 'negative' : undefined}
-        detail={
+        hint={
           r.qtdFaturasAtrasadas
             ? `${r.qtdFaturasAtrasadas} vencida${r.qtdFaturasAtrasadas > 1 ? 's' : ''}`
             : 'nenhuma em atraso'
         }
       />
-      <ResumoCard
+      <StatCard
         label={`Recebido em ${mes}`}
+        icon={CalendarClock}
+        color="#34d399"
         value={formatMoney(r.recebidoMes)}
         tone="positive"
-        detail={`mês passado ${formatMoney(r.recebidoMesAnterior)}`}
+        hint={`mês passado ${formatMoney(r.recebidoMesAnterior)}`}
       />
-      <ResumoCard
+      <StatCard
         label={`Horas em ${mes}`}
+        icon={Clock}
+        color="#22d3ee"
         value={formatHoras(r.horasMes)}
-        detail={`mês passado ${formatHoras(r.horasMesAnterior)}`}
+        hint={`mês passado ${formatHoras(r.horasMesAnterior)}`}
       />
     </div>
   );
@@ -95,6 +94,16 @@ function corDoProjeto(id) {
 function iniciais(nome) {
   const partes = (nome || '?').split(/\s+/).filter((p) => p.length > 2 || /^[A-Z0-9]/.test(p));
   return ((partes[0]?.[0] || '?') + (partes[1]?.[0] || '')).toUpperCase();
+}
+
+/** Frase do cartão de boas-vindas: o que pede atenção hoje. */
+function fraseDoDia(r, emAndamento) {
+  if (!r) return 'Carregando seus projetos…';
+  if (r.qtdFaturasAtrasadas) {
+    return `${r.qtdFaturasAtrasadas} fatura${r.qtdFaturasAtrasadas > 1 ? 's' : ''} em atraso: ${formatMoney(r.faturasAtrasadas)} para cobrar.`;
+  }
+  if (r.aReceber > 0) return `${formatMoney(r.aReceber)} a receber em ${r.projetosComSaldo} projeto${r.projetosComSaldo > 1 ? 's' : ''}. Tudo em dia.`;
+  return emAndamento ? `${emAndamento} projeto${emAndamento > 1 ? 's' : ''} em andamento. Tudo em dia por aqui.` : 'Tudo em dia por aqui.';
 }
 
 function saudacao() {
@@ -300,14 +309,10 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="home-hero">
-        <div>
-          <div className="muted">{saudacao()}</div>
-          <h1>Seus projetos</h1>
-        </div>
-        <button className="primary" onClick={() => setShowForm((v) => !v)}>
-          {showForm ? <X size={18} /> : <Plus size={18} />} {showForm ? 'Cancelar' : 'Novo projeto'}
-        </button>
+      <div className="panel hero-card">
+        <div className="hero-kicker">{new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })}</div>
+        <h1>{saudacao()}!</h1>
+        <p>{fraseDoDia(resumo, contagem.andamento)}</p>
       </div>
 
       {error && <div className="callout danger"><span className="callout-body">{error}</span></div>}
@@ -317,6 +322,17 @@ export default function Home() {
             Sem internet. Mostrando os dados salvos neste aparelho em{' '}
             {new Date(offlineDesde).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}.
           </span>
+        </div>
+      )}
+
+      {resumo && projects.length > 0 && <VisaoGeral resumo={resumo} />}
+
+      {projects.length > 0 && (
+        <div className="home-section-title">
+          <h2>Seus projetos</h2>
+          <button className="primary" onClick={() => setShowForm((v) => !v)}>
+            {showForm ? <X size={18} /> : <Plus size={18} />} {showForm ? 'Cancelar' : 'Novo projeto'}
+          </button>
         </div>
       )}
 
@@ -381,7 +397,6 @@ export default function Home() {
         </form>
       )}
 
-      {resumo && projects.length > 0 && <VisaoGeral resumo={resumo} />}
 
       {loading && projects.length === 0 && <p className="muted">Carregando projetos…</p>}
 
@@ -397,7 +412,7 @@ export default function Home() {
 
       {projects.length > 0 && (
         <>
-          <div className="home-section-title">
+          <div style={{ marginBottom: 12, overflowX: 'auto' }}>
             <div className="segmented" role="tablist" aria-label="Situação">
               {STATUS_PROJETO.map((st) => (
                 <button key={st.value} type="button" className={filtroStatus === st.value ? 'on' : ''} onClick={() => setFiltroStatus(st.value)}>

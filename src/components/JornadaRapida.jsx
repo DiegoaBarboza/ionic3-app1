@@ -117,7 +117,7 @@ export default function JornadaRapida({ project, hours, setProject, onFill }) {
       className="panel"
       style={{
         marginBottom: 16,
-        ...(inicio ? { borderColor: '#fde2bd', background: 'linear-gradient(180deg, #fffaf0, #ffffff)' } : null)
+        ...(inicio ? { borderColor: 'rgba(251,191,36,.35)', background: 'linear-gradient(160deg, rgba(251,191,36,.14), rgba(12,17,33,.9) 60%)', boxShadow: '0 0 34px -12px rgba(251,191,36,.55)' } : null)
       }}
     >
       {inicio ? (

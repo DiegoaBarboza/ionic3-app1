@@ -12,22 +12,22 @@ import { supabase } from '../lib/supabaseClient.js';
  * identidade visual a cada etapa no cronograma e nos cards.
  */
 export const MACHINE_STAGES = [
-  { key: 'levantamento_escopo', label: 'Levantamento & Escopo', color: '#0a7ea4' },
-  { key: 'projeto_mecanico', label: 'Projeto Mecânico', color: '#0e7490' },
-  { key: 'projeto_eletrico', label: 'Projeto Elétrico/Automação', color: '#6d28d9' },
-  { key: 'compras_usinagem', label: 'Compras & Usinagem Externa', color: '#c27803' },
-  { key: 'montagem_mecanica', label: 'Montagem Mecânica', color: '#ea580c' },
-  { key: 'montagem_eletrica', label: 'Montagem Elétrica', color: '#db2777' },
-  { key: 'programacao', label: 'Programação (CLP, robô, IHM, visão)', color: '#0a8f63' },
-  { key: 'testes_fat', label: 'Testes Internos / FAT', color: '#15803d' },
-  { key: 'expedicao_instalacao', label: 'Expedição & Instalação em Campo', color: '#2563eb' },
-  { key: 'comissionamento_sat', label: 'Comissionamento / SAT', color: '#4f46e5' },
-  { key: 'treinamento_documentacao', label: 'Treinamento & Documentação', color: '#0891b2' },
-  { key: 'encerramento', label: 'Encerramento', color: '#475569' }
+  { key: 'levantamento_escopo', label: 'Levantamento & Escopo', color: '#38bdf8' },
+  { key: 'projeto_mecanico', label: 'Projeto Mecânico', color: '#22d3ee' },
+  { key: 'projeto_eletrico', label: 'Projeto Elétrico/Automação', color: '#a78bfa' },
+  { key: 'compras_usinagem', label: 'Compras & Usinagem Externa', color: '#fbbf24' },
+  { key: 'montagem_mecanica', label: 'Montagem Mecânica', color: '#fb923c' },
+  { key: 'montagem_eletrica', label: 'Montagem Elétrica', color: '#f472b6' },
+  { key: 'programacao', label: 'Programação (CLP, robô, IHM, visão)', color: '#34d399' },
+  { key: 'testes_fat', label: 'Testes Internos / FAT', color: '#4ade80' },
+  { key: 'expedicao_instalacao', label: 'Expedição & Instalação em Campo', color: '#60a5fa' },
+  { key: 'comissionamento_sat', label: 'Comissionamento / SAT', color: '#818cf8' },
+  { key: 'treinamento_documentacao', label: 'Treinamento & Documentação', color: '#67e8f9' },
+  { key: 'encerramento', label: 'Encerramento', color: '#94a3b8' }
 ];
 
 export function stageColor(stageKey) {
-  return MACHINE_STAGES.find((s) => s.key === stageKey)?.color || '#475569';
+  return MACHINE_STAGES.find((s) => s.key === stageKey)?.color || '#94a3b8';
 }
 
 /**
@@ -36,12 +36,12 @@ export function stageColor(stageKey) {
  */
 export const STAGE_STATUS = [
   { value: 'nao_iniciada', label: 'Não iniciada', color: '#94a3b8' },
-  { value: 'plan', label: 'Plan — Planejar', color: '#0a7ea4' },
-  { value: 'do', label: 'Do — Executar', color: '#ea580c' },
-  { value: 'check', label: 'Check — Verificar', color: '#6d28d9' },
-  { value: 'act', label: 'Act — Ajustar', color: '#db2777' },
-  { value: 'concluida', label: 'Concluída', color: '#15803d' },
-  { value: 'bloqueada', label: 'Bloqueada', color: '#dc2626' }
+  { value: 'plan', label: 'Plan — Planejar', color: '#38bdf8' },
+  { value: 'do', label: 'Do — Executar', color: '#fb923c' },
+  { value: 'check', label: 'Check — Verificar', color: '#a78bfa' },
+  { value: 'act', label: 'Act — Ajustar', color: '#f472b6' },
+  { value: 'concluida', label: 'Concluída', color: '#4ade80' },
+  { value: 'bloqueada', label: 'Bloqueada', color: '#f87171' }
 ];
 
 export function stageStatusInfo(status) {

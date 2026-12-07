@@ -109,8 +109,8 @@ export function faturaStatus(f, today = todayLocal()) {
 }
 
 export const FATURA_STATUS_INFO = {
-  paga: { label: 'Paga', color: '#15803d' },
-  atrasada: { label: 'Atrasada', color: '#dc2626' },
-  vence_logo: { label: 'Vence em até 7 dias', color: '#c27803' },
-  em_aberto: { label: 'Em aberto', color: '#0a7ea4' }
+  paga: { label: 'Paga', color: '#34d399' },
+  atrasada: { label: 'Atrasada', color: '#f87171' },
+  vence_logo: { label: 'Vence em até 7 dias', color: '#fbbf24' },
+  em_aberto: { label: 'Em aberto', color: '#818cf8' }
 };
