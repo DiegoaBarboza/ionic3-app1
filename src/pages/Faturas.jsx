@@ -1,3 +1,4 @@
+import { SeloEditado } from '../components/Historico.jsx';
 import { AlertTriangle, CheckCircle2, FileText } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useProject } from '../context/ProjectContext.jsx';
@@ -42,7 +43,7 @@ function StatusChip({ status }) {
  * Marcar como paga gera o lançamento de receita "Pagamento" automaticamente.
  */
 export default function Faturas() {
-  const { project, reloadProject } = useProject();
+  const { project, reloadProject, recarregarHistorico } = useProject();
   const [faturas, setFaturas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState(emptyForm);
@@ -55,6 +56,7 @@ export default function Faturas() {
 
   async function reload() {
     setFaturas(await listFaturas(project.id));
+    recarregarHistorico();
   }
 
   useEffect(() => {
@@ -291,6 +293,7 @@ export default function Faturas() {
                   <StatusChip status={st} />
                   <strong>{f.descricao}</strong>
                   {f.numero_nf && <span className="muted">NF {f.numero_nf}</span>}
+                  <SeloEditado registroId={f.id} />
                 </div>
                 <div className="muted" style={{ fontSize: 13, marginTop: 2 }}>
                   Vence {formatDate(f.vencimento)}

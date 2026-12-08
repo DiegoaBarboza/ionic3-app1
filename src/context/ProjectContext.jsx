@@ -2,6 +2,8 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { getProject } from '../data/projects.js';
 import { listEntries } from '../data/entries.js';
 import { listHours } from '../data/hours.js';
+import { listHistorico } from '../data/historico.js';
+import { edicoesPorRegistro } from '../lib/historico.js';
 import {
   EVENTO_FILA,
   EVENTO_SINCRONIZADO,
@@ -30,6 +32,15 @@ export function ProjectProvider({ projectId, children }) {
   const [error, setError] = useState('');
   // data/hora da cópia guardada quando a tela está mostrando dados sem internet
   const [offlineDesde, setOfflineDesde] = useState(null);
+  // histórico de alterações: complemento, nunca bloqueia a tela (sem sinal fica vazio)
+  const [historico, setHistorico] = useState([]);
+
+  const recarregarHistorico = useCallback(() => {
+    if (estaOffline()) return Promise.resolve();
+    return listHistorico(projectId)
+      .then(setHistorico)
+      .catch(() => {});
+  }, [projectId]);
 
   const reload = useCallback(async () => {
     setError('');
@@ -50,6 +61,7 @@ export function ProjectProvider({ projectId, children }) {
       setServerHours(h);
       setOfflineDesde(null);
       guardarCache(`projeto:${projectId}`, { project: p, entries: e, hours: h });
+      recarregarHistorico();
     } catch (err) {
       const cache = ehErroDeRede(err) ? lerCache(`projeto:${projectId}`) : null;
       if (cache) {
@@ -67,7 +79,7 @@ export function ProjectProvider({ projectId, children }) {
     } finally {
       setLoading(false);
     }
-  }, [projectId]);
+  }, [projectId, recarregarHistorico]);
 
   useEffect(() => {
     setLoading(true);
@@ -100,8 +112,13 @@ export function ProjectProvider({ projectId, children }) {
     [serverHours, projectId, filaVersao]
   );
 
+  const edicoes = React.useMemo(() => edicoesPorRegistro(historico), [historico]);
+
   const value = {
     project,
+    historico,
+    edicoes,
+    recarregarHistorico,
     entries,
     hours,
     loading,

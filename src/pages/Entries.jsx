@@ -1,3 +1,4 @@
+import { SeloEditado } from '../components/Historico.jsx';
 import { useMemo, useRef, useState } from 'react';
 import { FileSpreadsheet, Paperclip, Pencil, Trash2, TrendingDown, TrendingUp, X } from 'lucide-react';
 import StatCard from '../components/StatCard.jsx';
@@ -295,6 +296,7 @@ export default function Entries() {
                   )}
                   <span className="muted">{formatDate(entry.date)}</span>
                   {(entry.city || entry.state) && <span className="muted">· {[entry.city, entry.state].filter(Boolean).join('/')}</span>}
+                  <SeloEditado registroId={entry.id} feminino={false} />
                   {entry._pendente && (
                     <span style={{ fontSize: 12, fontWeight: 600, color: entry._erro ? 'var(--negative)' : 'var(--brand)' }}>
                       {entry._erro ? 'não enviado' : 'aguardando envio'}

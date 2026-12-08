@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { SeloEditado } from '../components/Historico.jsx';
 import { useProject } from '../context/ProjectContext.jsx';
 import { supabase } from '../lib/supabaseClient.js';
 import { updateProject } from '../data/projects.js';
@@ -607,6 +608,7 @@ export default function Hours() {
                     {h.start_time?.slice(0, 5)}–{h.end_time?.slice(0, 5)}
                   </span>
                   <span>Almoço {formatAlmoco(almocoMinutos(h)).toLowerCase()}</span>
+                  <SeloEditado registroId={h.id} />
                   {isMaquina && <span>{stageLabel(h.stage_id)}</span>}
                   {temDeslocamento(h) && (
                     <span>
@@ -668,6 +670,7 @@ export default function Hours() {
                   <tr key={h.id} className={h.id === editingId ? 'row-editing' : ''} style={h._pendente ? { background: 'var(--brand-soft)' } : undefined}>
                     <td style={{ whiteSpace: 'nowrap' }}>
                       {formatDateShort(h.date)}
+                      <div><SeloEditado registroId={h.id} /></div>
                       {h._pendente && (
                         <div style={{ fontSize: 11, color: h._erro ? 'var(--negative)' : 'var(--brand)', fontWeight: 600 }}>
                           {h._erro ? 'não enviada' : 'aguardando envio'}

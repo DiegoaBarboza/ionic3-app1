@@ -1738,3 +1738,148 @@ body.has-bottomnav .status-conexao {
 .recharts-legend-item-text {
   color: var(--text-dim) !important;
 }
+
+/* ---------- histórico de alterações ---------- */
+.selo-editado {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--brand-line);
+  background: var(--brand-soft);
+  color: var(--brand-light);
+  font-size: 11.5px;
+  font-weight: 600;
+  min-height: 0;
+  line-height: 1.5;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.hist-dialogo {
+  max-width: 520px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.hist-dialogo-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.hist-dialogo-topo h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hist-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 14px;
+  border-left: 2px solid var(--line-2);
+}
+
+.hist-item {
+  position: relative;
+  padding: 0 0 14px 4px;
+}
+
+.hist-item::before {
+  content: '';
+  position: absolute;
+  left: -21px;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--brand);
+  box-shadow: 0 0 0 3px var(--panel-solid);
+}
+
+.hist-item.insert::before {
+  background: var(--positive);
+}
+
+.hist-item.delete::before {
+  background: var(--negative);
+}
+
+.hist-quando {
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.hist-mudancas {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.hist-mudancas li {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.hist-campo {
+  color: var(--text-faint);
+  font-size: 12px;
+}
+
+.hist-antes {
+  color: var(--neg-text);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--negative) 50%, transparent);
+}
+
+.hist-depois {
+  color: var(--pos-text);
+  font-weight: 600;
+}
+
+.hist-texto {
+  grid-column: 2;
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.hist-linha {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.hist-linha:last-child {
+  border-bottom: none;
+}
+
+.hist-ico {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  color: var(--brand-light);
+  background: var(--brand-soft);
+}
+
+.hist-linha.insert .hist-ico {
+  color: var(--pos-text);
+  background: var(--positive-soft);
+}
+
+.hist-linha.delete .hist-ico {
+  color: var(--neg-text);
+  background: var(--negative-soft);
+}

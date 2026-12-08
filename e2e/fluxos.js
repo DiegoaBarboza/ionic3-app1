@@ -1,0 +1,120 @@
+// Fluxos testados. Cada teste recebe { page, store, base } — `store` é o
+// "banco" simulado, para conferir o que o app gravou de verdade.
+import { P1 } from './mock-supabase.js';
+
+function confere(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+
+async function digitarValor(locator, texto) {
+  await locator.click();
+  await locator.press('Control+A');
+  await locator.pressSequentially(texto);
+}
+
+export const testes = [
+  {
+    nome: 'início: mostra projetos e saudação',
+    async rodar({ page, base }) {
+      await page.goto(base + '/', { waitUntil: 'networkidle' });
+      await page.getByText('Linha robótica de montagem de rodas').first().waitFor();
+      confere(await page.locator('.hero-card h1').isVisible(), 'cartão de boas-vindas não apareceu');
+    }
+  },
+  {
+    nome: 'horas: editar jornada leva ao formulário e grava só o que mudou',
+    async rodar({ page, store, base }) {
+      await page.goto(`${base}/project/${P1}/horas`, { waitUntil: 'networkidle' });
+      await page.locator('.hour-card').nth(3).getByRole('button', { name: 'Editar' }).click();
+      const banner = page.locator('.callout.brand', { hasText: 'Editando a jornada' });
+      await banner.waitFor();
+      await page.waitForTimeout(700);
+      const box = await banner.boundingBox();
+      confere(box && box.y >= 0 && box.y < 900, 'formulário de edição não ficou visível na tela');
+      const antes = { ...store.hours.find((h) => h.id === 'h3') };
+      await digitarValor(page.locator('label:has-text("Pedágio do dia") + input'), '22,50');
+      await page.getByRole('button', { name: 'Salvar alterações' }).click();
+      await page.waitForTimeout(600);
+      const depois = store.hours.find((h) => h.id === 'h3');
+      confere(depois.pedagio === 22.5, `pedágio gravado errado: ${depois.pedagio}`);
+      confere(depois.date === antes.date && depois.km_ida === antes.km_ida, 'data ou KM mudaram sem o usuário mexer');
+    }
+  },
+  {
+    nome: 'horas: "repetir última" não copia KM nem pedágio',
+    async rodar({ page, base }) {
+      await page.goto(`${base}/project/${P1}/horas`, { waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: /Repetir última/ }).click();
+      await page.waitForTimeout(300);
+      const kmAberto = await page.locator('#h-kmi').isVisible().catch(() => false);
+      confere(!kmAberto || (await page.locator('#h-kmi').inputValue()) === '', 'KM foi copiado da última jornada');
+    }
+  },
+  {
+    nome: 'histórico: edição aparece com selo e mostra antes → depois',
+    async rodar({ page, base }) {
+      await page.goto(`${base}/project/${P1}/horas`, { waitUntil: 'networkidle' });
+      await page.locator('.hour-card').nth(0).getByRole('button', { name: 'Editar' }).click();
+      await page.locator('label:has-text("Pedágio do dia") + input').waitFor().catch(async () => {
+        await page.getByRole('button', { name: /Deslocamento e pedágio/ }).click();
+      });
+      await digitarValor(page.locator('label:has-text("Pedágio do dia") + input'), '9,90');
+      await page.getByRole('button', { name: 'Salvar alterações' }).click();
+      const selo = page.locator('.hour-card').nth(0).locator('.selo-editado');
+      await selo.waitFor();
+      await selo.click();
+      const janela = page.locator('.hist-dialogo');
+      await janela.waitFor();
+      const texto = await janela.innerText();
+      confere(/Pedágio/.test(texto) && /9,90/.test(texto), 'janela do histórico não mostra a mudança do pedágio: ' + texto);
+    }
+  },
+  {
+    nome: 'histórico: tela do projeto lista exclusões',
+    async rodar({ page, base }) {
+      page.on('dialog', (d) => d.accept());
+      await page.goto(`${base}/project/${P1}/horas`, { waitUntil: 'networkidle' });
+      await page.locator('.hour-card').nth(1).getByRole('button', { name: 'Excluir jornada' }).click();
+      const confirmar = page.locator('.dialogo-botoes button', { hasText: /Excluir/ });
+      if (await confirmar.isVisible().catch(() => false)) await confirmar.click();
+      await page.waitForTimeout(500);
+      await page.goto(`${base}/project/${P1}/historico`, { waitUntil: 'networkidle' });
+      await page.locator('.hist-linha.delete').first().waitFor();
+      confere((await page.locator('.hist-linha.delete').first().innerText()).includes('Jornada'), 'exclusão não aparece no histórico');
+    }
+  },
+  {
+    nome: 'lançamentos: gasto novo é gravado com valor certo',
+    async rodar({ page, store, base }) {
+      await page.goto(`${base}/project/${P1}/lancamentos`, { waitUntil: 'networkidle' });
+      await digitarValor(page.locator('label:has-text("Valor") + input').first(), '45,80');
+      await page.locator('label:has-text("Descrição") + input').first().fill('Estacionamento');
+      await page.getByRole('button', { name: /Adicionar gasto/ }).click();
+      await page.waitForTimeout(600);
+      const novo = store.entries.find((e) => e.description === 'Estacionamento');
+      confere(novo && novo.amount === 45.8 && novo.type === 'gasto', 'gasto não gravado corretamente: ' + JSON.stringify(novo));
+    }
+  },
+  {
+    nome: 'resumo no computador: cards e gráficos aparecem',
+    computador: true,
+    async rodar({ page, base }) {
+      await page.goto(`${base}/project/${P1}/dashboard`, { waitUntil: 'networkidle' });
+      await page.getByText('Receita total').waitFor();
+      confere((await page.locator('.recharts-surface').count()) >= 2, 'gráficos não renderizaram');
+    }
+  },
+  {
+    nome: 'tema: troca entre automático, claro e escuro',
+    async rodar({ page, base }) {
+      await page.goto(base + '/', { waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: 'Mais opções' }).click();
+      const temas = [];
+      for (let i = 0; i < 3; i++) {
+        await page.getByRole('button', { name: /Tema:/ }).click();
+        temas.push(await page.evaluate(() => document.documentElement.dataset.theme));
+      }
+      confere(temas.includes('light') && temas.includes('dark'), 'tema não alternou: ' + temas.join(','));
+    }
+  }
+];

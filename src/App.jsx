@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import Historico from './pages/Historico.jsx';
 import StatusConexao from './components/StatusConexao.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 import Layout from './components/Layout.jsx';
@@ -40,6 +41,7 @@ export default function App() {
           <Route path="horas" element={<Hours />} />
           <Route path="relatorios" element={<Reports />} />
           <Route path="anexos" element={<Anexos />} />
+          <Route path="historico" element={<Historico />} />
         </Route>
       </Route>
 

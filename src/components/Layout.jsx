@@ -12,6 +12,7 @@ import {
   Factory,
   FileText,
   LayoutDashboard,
+  History,
   LogOut,
   MoreHorizontal,
   Paperclip,
@@ -41,7 +42,8 @@ const TAB = {
   lancamentos: { to: 'lancamentos', label: 'Lançamentos', Icon: ArrowLeftRight },
   faturas: { to: 'faturas', label: 'Faturas', Icon: FileText },
   relatorios: { to: 'relatorios', label: 'Relatórios', Icon: BarChart3 },
-  anexos: { to: 'anexos', label: 'Anexos', Icon: Paperclip }
+  anexos: { to: 'anexos', label: 'Anexos', Icon: Paperclip },
+  historico: { to: 'historico', label: 'Histórico', Icon: History }
 };
 
 /**
@@ -52,17 +54,17 @@ const TAB = {
 function abasDoProjeto(tipo) {
   if (tipo === 'maquina') {
     return {
-      todas: [TAB.dashboard, TAB.construcao, TAB.fatsat, TAB.horas, TAB.lancamentos, TAB.faturas, TAB.relatorios, TAB.anexos],
+      todas: [TAB.dashboard, TAB.construcao, TAB.fatsat, TAB.horas, TAB.lancamentos, TAB.faturas, TAB.relatorios, TAB.anexos, TAB.historico],
       principais: [TAB.dashboard, TAB.horas, TAB.lancamentos, TAB.construcao]
     };
   }
   if (tipo === 'servico') {
     return {
-      todas: [TAB.dashboard, TAB.projeto, TAB.horas, TAB.lancamentos, TAB.faturas, TAB.relatorios, TAB.anexos],
+      todas: [TAB.dashboard, TAB.projeto, TAB.horas, TAB.lancamentos, TAB.faturas, TAB.relatorios, TAB.anexos, TAB.historico],
       principais: [TAB.dashboard, TAB.horas, TAB.lancamentos, TAB.faturas]
     };
   }
-  const todas = [TAB.dashboard, TAB.horas, TAB.lancamentos, TAB.faturas, TAB.relatorios, TAB.anexos];
+  const todas = [TAB.dashboard, TAB.horas, TAB.lancamentos, TAB.faturas, TAB.relatorios, TAB.anexos, TAB.historico];
   return { todas, principais: todas.slice(0, 4) };
 }
 
