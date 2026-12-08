@@ -98,11 +98,14 @@ function iniciais(nome) {
 }
 
 /** Frase do cartão de boas-vindas: o que pede atenção hoje. */
-function fraseDoDia(r, emAndamento) {
+function fraseDoDia(r, emAndamento, contratos = []) {
   if (!r) return 'Carregando seus projetos…';
   if (r.qtdFaturasAtrasadas) {
     return `${r.qtdFaturasAtrasadas} fatura${r.qtdFaturasAtrasadas > 1 ? 's' : ''} em atraso: ${formatMoney(r.faturasAtrasadas)} para cobrar.`;
   }
+  const estourado = contratos.find((c) => c.pct >= 100);
+  if (estourado) return `${estourado.nome}: horas do contrato estouradas (${estourado.pct}%). Combine um aditivo com o cliente.`;
+  if (contratos.length) return `${contratos[0].nome}: ${contratos[0].pct}% das horas vendidas usadas. Hora de falar de aditivo.`;
   if (r.aReceber > 0) return `${formatMoney(r.aReceber)} a receber em ${r.projetosComSaldo} projeto${r.projetosComSaldo > 1 ? 's' : ''}. Tudo em dia.`;
   return emAndamento ? `${emAndamento} projeto${emAndamento > 1 ? 's' : ''} em andamento. Tudo em dia por aqui.` : 'Tudo em dia por aqui.';
 }
@@ -133,6 +136,17 @@ export default function Home() {
   const [busca, setBusca] = useState('');
   const [filtroStatus, setFiltroStatus] = useState('andamento');
   const [filtroTipo, setFiltroTipo] = useState('todos');
+
+  // contratos de serviço em andamento que passaram de 80% das horas vendidas
+  const contratosNoLimite = useMemo(
+    () =>
+      projects
+        .filter((p) => p.tipo_projeto !== 'maquina' && (p.status || 'andamento') === 'andamento' && Number(p.total_hours_sold) > 0)
+        .map((p) => ({ nome: p.name, pct: Math.round(((atividade[p.id]?.horas || 0) / Number(p.total_hours_sold)) * 100) }))
+        .filter((c) => c.pct >= 80)
+        .sort((a, b) => b.pct - a.pct),
+    [projects, atividade]
+  );
 
   const contagem = useMemo(() => {
     const c = { andamento: 0, concluido: 0, arquivado: 0, todos: projects.length };
@@ -314,7 +328,7 @@ export default function Home() {
       <div className="panel hero-card">
         <div className="hero-kicker">{new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })}</div>
         <h1>{saudacao()}!</h1>
-        <p>{fraseDoDia(resumo, contagem.andamento)}</p>
+        <p>{fraseDoDia(resumo, contagem.andamento, contratosNoLimite)}</p>
       </div>
 
       {error && <div className="callout danger"><span className="callout-body">{error}</span></div>}

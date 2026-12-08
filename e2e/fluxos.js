@@ -160,6 +160,19 @@ export const testes = [
     }
   },
   {
+    nome: 'contrato: perto do limite avisa na tela inicial e no resumo',
+    async rodar({ page, store, base }) {
+      store.projects.find((p) => p.id === P1).total_hours_sold = 90; // 83,5h usadas = 93%
+      await page.goto(base + '/', { waitUntil: 'networkidle' });
+      store.faturas.forEach((f) => (f.data_pagamento = f.data_pagamento || '2026-12-01')); // sem fatura atrasada na frente
+      await page.reload({ waitUntil: 'networkidle' });
+      const frase = await page.locator('.hero-card p').innerText();
+      confere(/93% das horas vendidas/.test(frase), 'tela inicial não avisou do contrato: ' + frase);
+      await page.goto(`${base}/project/${P1}/dashboard`, { waitUntil: 'networkidle' });
+      confere(await page.locator('.callout.warning', { hasText: 'aditivo' }).isVisible(), 'resumo não avisou do contrato');
+    }
+  },
+  {
     nome: 'tema: troca entre automático, claro e escuro',
     async rodar({ page, base }) {
       await page.goto(base + '/', { waitUntil: 'networkidle' });

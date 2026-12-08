@@ -87,7 +87,7 @@ function CustoPrevisto({ bom, gasto, valorFixo }) {
         </div>
       </div>
       <div className={'progress' + (gasto > bom.total ? ' danger' : '')}>
-        <span style={{ width: `${pct}%` }} />
+        <span style={{ width: `${Math.min(100, pct)}%` }} />
       </div>
       <p className="muted" style={{ marginTop: 6, fontSize: 12 }}>
         {bom.total > 0
@@ -194,6 +194,15 @@ export default function Dashboard() {
             <p className="muted" style={{ margin: '8px 0 0' }}>
               Restam {formatHoras(Math.max(0, horasVendidas - horasConsumidas))}
             </p>
+            {horasVendidas > 0 && pct >= 80 && (
+              <div className={'callout ' + (pct >= 100 ? 'danger' : 'warning')} style={{ marginTop: 12, marginBottom: 0 }}>
+                <span className="callout-body">
+                  {pct >= 100
+                    ? `Horas estouradas: ${formatHoras(horasConsumidas - horasVendidas)} além do vendido. Combine um aditivo com o cliente antes de seguir.`
+                    : `${pct.toFixed(0)}% usado. Bom momento para falar de aditivo, antes de acabar.`}
+                </span>
+              </div>
+            )}
           </div>
         ) : (
           <div className="panel">
