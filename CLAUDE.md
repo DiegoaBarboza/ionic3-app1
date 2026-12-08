@@ -27,5 +27,5 @@ usado em campo pelo dono da Zênite Robótica. Interface e textos em **portuguê
 - Mudanças no banco pedem aprovação do usuário na hora (o Supabase pergunta); explique o que muda antes.
 
 ## Como o usuário quer ser tratado
-Ele não é desenvolvedor: explique em linguagem simples, sem jargão, e diga com clareza o que já está no ar e o que não está.
-Subir para `master` (produção) só com o "sobe" dele.
+O usuário não é desenvolvedor: explique em linguagem simples, sem jargão, e diga com clareza o que já está no ar e o que não está.
+Subir para `master` (produção) só com o "sobe" do usuário.
