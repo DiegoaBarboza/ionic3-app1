@@ -1,24 +1,38 @@
 import { useEffect, useState } from 'react';
-import { EVENTO_FILA, lerFila, sincronizar } from '../lib/offline.js';
+import { EVENTO_FILA, lerFila, pedirArmazenamentoPersistente, resumoFila, sincronizar } from '../lib/offline.js';
 
 const INTERVALO_MS = 30000;
+
+function tempo(horas) {
+  if (horas < 48) return `${Math.floor(horas)}h`;
+  return `${Math.floor(horas / 24)} dias`;
+}
+
+function plural(n, um, varios) {
+  return `${n} ${n > 1 ? varios : um}`;
+}
 
 /**
  * Faixa fixa no rodapé: avisa quando está sem internet e quantos lançamentos
  * estão esperando envio, e manda a fila sozinho quando o sinal volta (ao
  * reconectar, ao abrir o app e a cada 30s enquanto houver pendência).
+ *
+ * Se algo ficar mais de 24h só no aparelho, a faixa fica vermelha: nesse
+ * estado, apagar o app ou limpar os dados do navegador perde o lançamento.
  */
 export default function StatusConexao() {
   const [online, setOnline] = useState(() => navigator.onLine !== false);
   const [fila, setFila] = useState(() => lerFila());
   const [enviando, setEnviando] = useState(false);
   const [ultimoEnvio, setUltimoEnvio] = useState(null);
+  const [semSessao, setSemSessao] = useState(false);
 
   async function enviar() {
     if (lerFila().length === 0 || navigator.onLine === false) return;
     setEnviando(true);
     try {
       const r = await sincronizar();
+      setSemSessao(!!r.semSessao);
       if (r.enviados > 0) {
         setUltimoEnvio(r.enviados);
         setTimeout(() => setUltimoEnvio(null), 5000);
@@ -52,23 +66,36 @@ export default function StatusConexao() {
     };
   }, []);
 
-  const comErro = fila.filter((i) => i.erro).length;
-  const aguardando = fila.length - comErro;
+  // tem algo guardado só aqui: pede ao navegador para não apagar os dados do app
+  useEffect(() => {
+    if (fila.length) pedirArmazenamentoPersistente();
+  }, [fila.length]);
+
+  const { aguardando, comErro, maisAntigoHoras, atrasado } = resumoFila(fila);
 
   let texto = null;
   let cor = 'var(--accent)';
   if (!online) {
     cor = '#3f4259';
     texto = aguardando
-      ? `📴 Sem internet — ${aguardando} ${aguardando > 1 ? 'lançamentos guardados' : 'lançamento guardado'} no aparelho, envio automático quando o sinal voltar`
+      ? `📴 Sem internet — ${plural(aguardando, 'lançamento guardado', 'lançamentos guardados')} no aparelho, envio automático quando o sinal voltar`
       : '📴 Sem internet — dá pra lançar horas e gastos; eles são enviados quando o sinal voltar';
+  } else if (semSessao && aguardando) {
+    cor = 'var(--negative)';
+    texto = `🔒 Seu login expirou — entre de novo para enviar ${plural(aguardando, 'lançamento guardado', 'lançamentos guardados')}`;
   } else if (enviando && aguardando) {
-    texto = `🔄 Enviando ${aguardando} ${aguardando > 1 ? 'lançamentos' : 'lançamento'} guardados…`;
+    texto = `🔄 Enviando ${plural(aguardando, 'lançamento', 'lançamentos')} guardados…`;
   } else if (aguardando) {
-    texto = `⏳ ${aguardando} ${aguardando > 1 ? 'lançamentos aguardando' : 'lançamento aguardando'} envio`;
+    texto = `⏳ ${plural(aguardando, 'lançamento aguardando', 'lançamentos aguardando')} envio`;
   } else if (ultimoEnvio) {
     cor = 'var(--positive)';
-    texto = `✓ ${ultimoEnvio} ${ultimoEnvio > 1 ? 'lançamentos enviados' : 'lançamento enviado'}`;
+    texto = `✓ ${plural(ultimoEnvio, 'lançamento enviado', 'lançamentos enviados')}`;
+  }
+  if (atrasado && aguardando) {
+    cor = 'var(--negative)';
+    texto =
+      `⚠️ ${plural(aguardando, 'lançamento está', 'lançamentos estão')} só neste aparelho há ${tempo(maisAntigoHoras)}. ` +
+      'Não apague o app nem limpe os dados do navegador até enviar.';
   }
   if (comErro) {
     cor = 'var(--negative)';
@@ -77,10 +104,9 @@ export default function StatusConexao() {
   if (!texto) return null;
 
   return (
-    <div role="status" className="status-conexao" style={{ background: cor }}
-    >
+    <div role="status" className="status-conexao" style={{ background: cor }}>
       <span style={{ flex: 1 }}>{texto}</span>
-      {online && aguardando > 0 && !enviando && (
+      {online && aguardando > 0 && !enviando && !semSessao && (
         <button
           type="button"
           onClick={enviar}

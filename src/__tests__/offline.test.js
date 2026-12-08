@@ -27,7 +27,7 @@ vi.mock('../lib/supabaseClient.js', () => ({
   }
 }));
 
-import { criarOuEnfileirar, descartar, ehErroDeRede, lerFila, pendentes, sincronizar } from '../lib/offline.js';
+import { criarOuEnfileirar, descartar, ehErroDeRede, lerFila, pendentes, resumoFila, sincronizar } from '../lib/offline.js';
 
 beforeEach(() => {
   mem.clear();
@@ -82,7 +82,7 @@ describe('fila offline', () => {
     await criarOuEnfileirar('entries', 'p1', { amount: 80 }, vi.fn());
     nav.onLine = true;
     const r = await sincronizar();
-    expect(r).toEqual({ enviados: 2, comErro: 0, restantes: 0 });
+    expect(r).toEqual({ enviados: 2, comErro: 0, restantes: 0, semSessao: false });
     expect(inserts.map((i) => [i.tabela, i.row.project_id])).toEqual([
       ['hours', 'p1'],
       ['entries', 'p1']
@@ -130,7 +130,7 @@ describe('fila offline', () => {
     responder = (t, row) =>
       row.project_id === 'apagado' ? { error: { message: 'violates foreign key constraint' } } : { error: null };
     const r = await sincronizar();
-    expect(r).toEqual({ enviados: 1, comErro: 1, restantes: 1 });
+    expect(r).toEqual({ enviados: 1, comErro: 1, restantes: 1, semSessao: false });
     const [ruim] = lerFila();
     expect(ruim.erro).toMatch(/foreign key/);
     expect(pendentes('apagado', 'hours')[0]._erro).toMatch(/foreign key/);
@@ -143,5 +143,32 @@ describe('fila offline', () => {
     expect(ehErroDeRede(new TypeError('Load failed'))).toBe(true); // Safari / iPhone
     expect(ehErroDeRede(new TypeError('NetworkError when attempting to fetch resource.'))).toBe(true); // Firefox
     expect(ehErroDeRede(new Error('duplicate key value'))).toBe(false);
+  });
+});
+
+describe('resumo da fila', () => {
+  const agora = Date.parse('2026-12-08T12:00:00Z');
+  it('conta aguardando e com erro, e mede o mais antigo', () => {
+    const fila = [
+      { localId: 'a', criadoEm: '2026-12-08T10:00:00Z', erro: null },
+      { localId: 'b', criadoEm: '2026-12-06T12:00:00Z', erro: null },
+      { localId: 'c', criadoEm: '2026-12-01T12:00:00Z', erro: 'projeto excluído' }
+    ];
+    expect(resumoFila(fila, agora)).toEqual({ aguardando: 2, comErro: 1, maisAntigoHoras: 48, atrasado: true });
+  });
+
+  it('fila recente não está atrasada; fila vazia também não', () => {
+    expect(resumoFila([{ localId: 'a', criadoEm: '2026-12-08T11:00:00Z', erro: null }], agora).atrasado).toBe(false);
+    expect(resumoFila([], agora)).toEqual({ aguardando: 0, comErro: 0, maisAntigoHoras: 0, atrasado: false });
+  });
+
+  it('sem login, não envia e avisa que é por falta de sessão', async () => {
+    nav.onLine = false;
+    await criarOuEnfileirar('hours', 'p1', jornada, async () => ({}));
+    nav.onLine = true;
+    sessao = null;
+    const r = await sincronizar();
+    expect(r).toMatchObject({ enviados: 0, restantes: 1, semSessao: true });
+    expect(inserts).toHaveLength(0);
   });
 });

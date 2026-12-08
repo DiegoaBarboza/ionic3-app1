@@ -105,6 +105,61 @@ export const testes = [
     }
   },
   {
+    nome: 'sem internet: jornada fica guardada e sobe quando o sinal volta',
+    async rodar({ page, store, base, ctx }) {
+      await page.goto(`${base}/project/${P1}/horas`, { waitUntil: 'networkidle' });
+      const antes = store.hours.length;
+      await ctx.setOffline(true);
+      await page.locator('#h-desc, textarea').first().fill('Jornada lançada sem sinal');
+      await page.getByRole('button', { name: 'Registrar jornada' }).click();
+      const faixa = page.locator('.status-conexao');
+      await faixa.filter({ hasText: 'Sem internet' }).waitFor();
+      confere(/1 lançamento guardado/.test(await faixa.innerText()), 'faixa não mostra o lançamento guardado: ' + (await faixa.innerText()));
+      confere(store.hours.length === antes, 'gravou no servidor mesmo sem internet');
+      await ctx.setOffline(false);
+      await page.evaluate(() => window.dispatchEvent(new Event('online')));
+      await faixa.filter({ hasText: 'enviado' }).waitFor({ timeout: 8000 });
+      confere(store.hours.some((h) => h.description === 'Jornada lançada sem sinal'), 'jornada não chegou ao servidor depois que o sinal voltou');
+    }
+  },
+  {
+    nome: 'sem internet: lançamento guardado há dias deixa a faixa vermelha',
+    async rodar({ page, store, base }) {
+      await page.addInitScript((pid) => {
+        const tresDias = new Date(Date.now() - 3 * 86400000).toISOString();
+        localStorage.setItem('zentro-fila-offline-v1', JSON.stringify([
+          { localId: 'local-velho', tabela: 'entries', projectId: pid, criadoEm: tresDias, erro: null,
+            payload: { type: 'gasto', category: 'diversos', amount: 10, date: '2026-12-05', description: 'velho' } }
+        ]));
+      }, P1);
+      store.__offline = true; // servidor inalcançável: o envio falha e o item continua na fila
+      await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+      const faixa = page.locator('.status-conexao');
+      await faixa.filter({ hasText: 'só neste aparelho' }).waitFor({ timeout: 8000 });
+      confere(/3 dias/.test(await faixa.innerText()), 'faixa não diz há quanto tempo: ' + (await faixa.innerText()));
+    }
+  },
+  {
+    nome: 'sair da conta com lançamento pendente pede confirmação',
+    async rodar({ page, store, base }) {
+      await page.addInitScript((pid) => {
+        localStorage.setItem('zentro-fila-offline-v1', JSON.stringify([
+          { localId: 'local-1', tabela: 'hours', projectId: pid, criadoEm: new Date().toISOString(), erro: null,
+            payload: { date: '2026-12-08', start_time: '08:00', end_time: '17:00', hours: 8 } }
+        ]));
+      }, P1);
+      store.__offline = true;
+      await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+      await page.getByRole('button', { name: 'Mais opções' }).click();
+      await page.getByRole('button', { name: /^Sair/ }).click();
+      const dialogo = page.locator('.dialogo');
+      await dialogo.waitFor();
+      confere(/ainda não foi enviado/.test(await dialogo.innerText()), 'não avisou do pendente');
+      await page.getByRole('button', { name: 'Ficar' }).click();
+      confere(page.url().endsWith('/'), 'saiu da conta mesmo cancelando');
+    }
+  },
+  {
     nome: 'tema: troca entre automático, claro e escuro',
     async rodar({ page, base }) {
       await page.goto(base + '/', { waitUntil: 'networkidle' });

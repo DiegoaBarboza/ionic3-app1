@@ -114,6 +114,40 @@ export function descartar(localId) {
   gravarFila(lerFila().filter((i) => i.localId !== localId));
 }
 
+/** Horas que um lançamento pode ficar só no aparelho antes do aviso ficar vermelho. */
+export const LIMITE_ATRASO_HORAS = 24;
+
+/** Números da fila para a faixa de status: quantos aguardam, quantos falharam e há quanto tempo o mais antigo espera. */
+export function resumoFila(fila = lerFila(), agora = Date.now()) {
+  const comErro = fila.filter((i) => i.erro).length;
+  const datas = fila.filter((i) => !i.erro).map((i) => Date.parse(i.criadoEm)).filter(Number.isFinite);
+  const maisAntigoHoras = datas.length ? (agora - Math.min(...datas)) / 3600000 : 0;
+  return {
+    aguardando: fila.length - comErro,
+    comErro,
+    maisAntigoHoras,
+    atrasado: maisAntigoHoras >= LIMITE_ATRASO_HORAS
+  };
+}
+
+/**
+ * Pede ao navegador para não apagar os dados do app quando faltar espaço
+ * (o iPhone, por exemplo, limpa dados de sites pouco usados). Não garante,
+ * mas reduz o risco de perder a fila. Só pede uma vez por sessão.
+ */
+let pediuPersistencia = false;
+export async function pedirArmazenamentoPersistente() {
+  if (pediuPersistencia) return null;
+  pediuPersistencia = true;
+  try {
+    if (!globalThis.navigator?.storage?.persist) return null;
+    if (await navigator.storage.persisted?.()) return true;
+    return await navigator.storage.persist();
+  } catch {
+    return null;
+  }
+}
+
 let enviando = null;
 
 /**
@@ -124,7 +158,7 @@ let enviando = null;
 export function sincronizar() {
   if (enviando) return enviando;
   enviando = (async () => {
-    const resultado = { enviados: 0, comErro: 0, restantes: 0 };
+    const resultado = { enviados: 0, comErro: 0, restantes: 0, semSessao: false };
     if (estaOffline()) {
       resultado.restantes = lerFila().length;
       return resultado;
@@ -134,6 +168,7 @@ export function sincronizar() {
       const { data } = await supabase.auth.getSession();
       if (!data?.session) {
         resultado.restantes = lerFila().length;
+        resultado.semSessao = true;
         return resultado;
       }
     } catch {
