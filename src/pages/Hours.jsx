@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { SeloEditado } from '../components/Historico.jsx';
+import AprovacoesCliente, { useAprovacoes } from '../components/AprovacoesCliente.jsx';
+import { aprovacaoValida } from '../lib/aprovacao.js';
 import { useProject } from '../context/ProjectContext.jsx';
 import { supabase } from '../lib/supabaseClient.js';
 import { updateProject } from '../data/projects.js';
@@ -66,6 +68,7 @@ export default function Hours() {
   const [deslocAberto, setDeslocAberto] = useState(false);
   const [contratoAberto, setContratoAberto] = useState(false);
   const [descAberta, setDescAberta] = useState({});
+  const { aprovacoes, recarregar: recarregarAprovacoes } = useAprovacoes(project.id);
 
   function irParaFormulario() {
     setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
@@ -253,7 +256,8 @@ export default function Hours() {
       project,
       hours: filtered,
       periodStart: printStart || null,
-      periodEnd: printEnd || null
+      periodEnd: printEnd || null,
+      aprovacao: aprovacaoValida(aprovacoes, hours, printStart || null, printEnd || null)
     });
     const win = window.open('', '_blank');
     if (!win) {
@@ -581,6 +585,14 @@ export default function Hours() {
             </button>
           )}
         </div>
+        <AprovacoesCliente
+          project={project}
+          hours={hours}
+          inicio={printStart}
+          fim={printEnd}
+          aprovacoes={aprovacoes}
+          recarregar={recarregarAprovacoes}
+        />
       </div>
 
       <div className="page-head" style={{ marginBottom: 10 }}>

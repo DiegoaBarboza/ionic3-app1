@@ -1,6 +1,6 @@
 // Fluxos testados. Cada teste recebe { page, store, base } — `store` é o
 // "banco" simulado, para conferir o que o app gravou de verdade.
-import { P1 } from './mock-supabase.js';
+import { P1, instalar } from './mock-supabase.js';
 
 function confere(cond, msg) {
   if (!cond) throw new Error(msg);
@@ -170,6 +170,52 @@ export const testes = [
       confere(/93% das horas vendidas/.test(frase), 'tela inicial não avisou do contrato: ' + frase);
       await page.goto(`${base}/project/${P1}/dashboard`, { waitUntil: 'networkidle' });
       confere(await page.locator('.callout.warning', { hasText: 'aditivo' }).isVisible(), 'resumo não avisou do contrato');
+    }
+  },
+  {
+    nome: 'aprovação: cliente aprova pelo link e edição depois invalida',
+    async rodar({ page, store, base, ctx }) {
+      page.on('dialog', (d) => d.accept());
+      await page.goto(`${base}/project/${P1}/horas`, { waitUntil: 'networkidle' });
+      await page.locator('#h-pi').fill('2026-12-01');
+      await page.locator('#h-pf').fill('2026-12-05');
+      await page.getByRole('button', { name: 'Pedir aprovação' }).click();
+      await page.getByRole('button', { name: 'Gerar link' }).click();
+      await page.locator('.aprovacao-item').first().waitFor();
+      const a = store.aprovacoes[0];
+      confere(a && a.snapshot.length === 5, 'foto das jornadas errada: ' + (a && a.snapshot.length));
+      confere(a.periodo_inicio === '2026-12-01' && a.periodo_fim === '2026-12-05', 'período gravado errado');
+
+      // cliente abre o link sem login, num aparelho dele
+      const ctxCliente = await ctx.browser().newContext({ locale: 'pt-BR', viewport: { width: 400, height: 800 } });
+      const cliente = await ctxCliente.newPage();
+      await instalar(cliente, store, { logado: false });
+      await cliente.goto(`${base}/aprovar/${a.token}`, { waitUntil: 'networkidle' });
+      confere((await cliente.locator('.aprovar-jornada').count()) === 5, 'cliente não vê as 5 jornadas');
+      await cliente.getByRole('button', { name: 'Aprovar horas' }).click();
+      confere(/Informe seu nome/.test(await cliente.locator('.callout.danger').innerText()), 'aprovou sem nome');
+      await cliente.locator('#ap-nome').fill('Maria Compras');
+      await cliente.getByRole('button', { name: 'Aprovar horas' }).click();
+      await cliente.locator('.aprovar-resultado.ok').waitFor();
+      await ctxCliente.close();
+      confere(a.status === 'aprovado' && a.respondido_por === 'Maria Compras', 'resposta não gravada');
+
+      // de volta no app: aparece aprovado; editar uma jornada do período invalida
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.locator('.aprovacao-item .badge.positive').waitFor();
+      store.hours.find((h) => h.id === 'h2').hours = 12; // simula edição feita depois do aceite
+      await page.reload({ waitUntil: 'networkidle' });
+      const alerta = page.locator('.aprovacao-item .callout.warning');
+      await alerta.waitFor();
+      confere(/mudou depois do envio/.test(await alerta.innerText()), 'não avisou que a jornada mudou depois da aprovação');
+    }
+  },
+  {
+    nome: 'aprovação: link inválido mostra aviso claro',
+    logado: false,
+    async rodar({ page, base }) {
+      await page.goto(`${base}/aprovar/nao-existe`, { waitUntil: 'networkidle' });
+      confere(/link não é válido/.test(await page.locator('.callout.danger').innerText()), 'link inválido sem aviso');
     }
   },
   {

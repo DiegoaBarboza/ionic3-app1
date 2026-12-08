@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Historico from './pages/Historico.jsx';
+import Aprovar from './pages/Aprovar.jsx';
 import StatusConexao from './components/StatusConexao.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 import Layout from './components/Layout.jsx';
@@ -25,6 +26,8 @@ export default function App() {
       {session && <StatusConexao />}
       <Routes>
       <Route path="/login" element={<Login />} />
+      {/* pública: o cliente abre pelo link, sem login */}
+      <Route path="/aprovar/:token" element={<Aprovar />} />
 
       <Route element={<ProtectedRoute />}>
         <Route path="/" element={<Home />} />

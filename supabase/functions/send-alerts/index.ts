@@ -21,10 +21,11 @@ function toISODate(d: Date) {
 }
 
 /**
- * Roda 1x/dia (cron) e verifica 6 situações: etapa de Construção atrasada,
+ * Roda 1x/dia (cron) e verifica 7 situações: etapa de Construção atrasada,
  * projeto de serviço atrasado, encomenda atrasada, fatura vencida sem
  * pagamento, projeto ativo sem lançamento de horas há vários dias e
- * projeto de serviço que passou de 80%/100% das horas vendidas. Se houver algo, manda 1 push-resumo
+ * projeto de serviço que passou de 80%/100% das horas vendidas e resposta
+ * do cliente a um pedido de aprovação de horas (últimas 24h). Se houver algo, manda 1 push-resumo
  * pra cada dispositivo inscrito (tabela push_subscriptions). Se não houver
  * nada pendente, não manda nada — pra não virar ruído.
  *
@@ -168,6 +169,25 @@ Deno.serve(async (req: Request) => {
         linhas.unshift(`🚨 ${p.name}: horas do contrato estouradas — ${usadas}h de ${vendidas}h (${pct}%)`);
       } else if (pct >= 80) {
         linhas.push(`⚠️ ${p.name}: ${pct}% das horas vendidas usadas — restam ${Math.round((vendidas - usadas) * 100) / 100}h`);
+      }
+    }
+
+    // 7. Respostas do cliente aos pedidos de aprovação nas últimas 24h.
+    const desde = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { data: respostas, error: erroRespostas } = await supabase
+      .from("aprovacoes")
+      .select("status, respondido_por, comentario, periodo_inicio, periodo_fim, projects(name)")
+      .in("status", ["aprovado", "contestado"])
+      .gte("respondido_em", desde);
+    if (erroRespostas) throw erroRespostas;
+    for (const r of respostas ?? []) {
+      const nome = (r as any).projects?.name || "Projeto";
+      const periodo = r.periodo_inicio && r.periodo_fim ? ` (${r.periodo_inicio} a ${r.periodo_fim})` : "";
+      if (r.status === "contestado") {
+        // pedido de correção vai pro topo: é o que precisa de ação
+        linhas.unshift(`❗ ${nome}: ${r.respondido_por} pediu correção nas horas${periodo} — "${r.comentario}"`);
+      } else {
+        linhas.push(`✅ ${nome}: ${r.respondido_por} aprovou as horas${periodo}`);
       }
     }
 

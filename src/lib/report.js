@@ -12,7 +12,7 @@ function escapeHtml(str) {
  * arquivo .html autônomo (que pode ser aberto/salvo como PDF em qualquer
  * dispositivo).
  */
-export function buildHoursReportHtml({ project, hours, periodStart, periodEnd }) {
+export function buildHoursReportHtml({ project, hours, periodStart, periodEnd, aprovacao = null }) {
   const temDeslocamento = hours.some((h) => calcReembolso(h) > 0);
 
   const rows = hours
@@ -73,6 +73,11 @@ export function buildHoursReportHtml({ project, hours, periodStart, periodEnd })
     </table>
 
     <div class="stat-pill">Total de horas: <strong>${formatHoras(totalHoras)}</strong></div>
+    ${
+      aprovacao
+        ? `<div class="muted" style="margin-top: 10px;">Aprovado pelo cliente por <strong>${escapeHtml(aprovacao.respondido_por)}</strong> em ${new Date(aprovacao.respondido_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}, via link de aprovação do Zentro Projects.</div>`
+        : ''
+    }
     <div class="signatures">
       <div class="signature-line">Responsável técnico</div>
       <div class="signature-line">Cliente</div>
