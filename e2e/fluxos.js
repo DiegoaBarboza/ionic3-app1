@@ -262,5 +262,40 @@ export const testes = [
       }
       confere(temas.includes('light') && temas.includes('dark'), 'tema não alternou: ' + temas.join(','));
     }
+  },
+  {
+    nome: 'ajuda: abre na seção da aba atual, busca e dúvidas',
+    async rodar({ page, base }) {
+      await page.goto(`${base}/project/${P1}/horas`, { waitUntil: 'networkidle' });
+      await page.locator('.bottomnav').getByRole('button', { name: 'Mais' }).click();
+      await page.getByRole('button', { name: 'Ajuda desta tela' }).click();
+      await page.waitForURL(/\/ajuda#horas$/);
+      const secao = page.locator('#horas');
+      await secao.waitFor();
+      await page.waitForTimeout(400);
+      const box = await secao.boundingBox();
+      confere(box && box.y >= -5 && box.y < 300, 'não rolou até a seção de Horas: y=' + box?.y);
+      await page.getByRole('searchbox', { name: 'Buscar na ajuda' }).fill('pedagio repetir');
+      await page.locator('#jornada-rapida').waitFor();
+      confere((await page.locator('.ajuda-secao').count()) < 6, 'busca não filtrou o manual');
+      confere(await page.getByText('Por que "Repetir última" não trouxe o KM e o pedágio?').isVisible(), 'dúvida não apareceu na busca');
+      await page.getByRole('button', { name: 'Limpar busca' }).click();
+      await page.getByRole('tab', { name: 'Dúvidas' }).click();
+      const pergunta = page.getByText('Recebi um adiantamento, mas o "A receber" não baixou. Por quê?');
+      await pergunta.click();
+      confere(await page.getByText('Só receitas do tipo "Pagamento" abatem').isVisible(), 'resposta não abriu');
+      await page.getByRole('button', { name: 'Voltar' }).click();
+      await page.waitForURL(/\/horas$/);
+    }
+  },
+  {
+    nome: 'ajuda: abre pelo login sem estar logado',
+    logado: false,
+    async rodar({ page, base }) {
+      await page.goto(base + '/login', { waitUntil: 'networkidle' });
+      await page.getByRole('link', { name: 'Manual e dúvidas' }).click();
+      await page.getByText('Ajuda do Zentro').waitFor();
+      await page.locator('#primeiros-passos').waitFor();
+    }
   }
 ];

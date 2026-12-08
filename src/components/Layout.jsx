@@ -17,9 +17,11 @@ import {
   MoreHorizontal,
   Paperclip,
   Trash2,
-  Upload
+  Upload,
+  CircleHelp
 } from 'lucide-react';
 import BotaoTema from './BotaoTema.jsx';
+import { AJUDA_DA_ABA } from '../data/manual.js';
 import Logo from './Logo.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ProjectProvider, useProject } from '../context/ProjectContext.jsx';
@@ -197,6 +199,16 @@ function LayoutInner() {
       </button>
       <button className="sheet-item danger" onClick={() => { setMaisOpen(false); handleDeleteProject(); }} disabled={deleting}>
         <Trash2 size={18} /> {deleting ? 'Excluindo…' : 'Excluir projeto'}
+      </button>
+      <button
+        className="sheet-item"
+        onClick={() => {
+          setMaisOpen(false);
+          const secao = AJUDA_DA_ABA[abaAtual?.to];
+          navigate('/ajuda' + (secao ? '#' + secao : ''));
+        }}
+      >
+        <CircleHelp size={18} /> Ajuda desta tela
       </button>
       <BotaoTema className="sheet-item" size={18} />
       <button className="sheet-item" onClick={() => { setMaisOpen(false); signOut(); }}>

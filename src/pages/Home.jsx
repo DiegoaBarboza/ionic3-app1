@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertTriangle, Bell, BellOff, CalendarClock, Clock, Factory, FolderOpen, LogOut, MoreVertical, Plus, Search, Upload, Users, Wallet, Wrench, X } from 'lucide-react';
+import { AlertTriangle, Bell, BellOff, CalendarClock, CircleHelp, Clock, Factory, FolderOpen, LogOut, MoreVertical, Plus, Search, Upload, Users, Wallet, Wrench, X } from 'lucide-react';
 import StatCard from '../components/StatCard.jsx';
 import BotaoTema from '../components/BotaoTema.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -312,6 +312,9 @@ export default function Home() {
                   </button>
                   <button className="menu-item" onClick={() => { setMenuOpen(false); fileInputRef.current?.click(); }} disabled={restoring}>
                     <Upload size={17} /> {restoring ? 'Restaurando…' : 'Restaurar projeto de backup'}
+                  </button>
+                  <button className="menu-item" onClick={() => { setMenuOpen(false); navigate('/ajuda'); }}>
+                    <CircleHelp size={17} /> Ajuda e manual
                   </button>
                   <BotaoTema />
                   <button className="menu-item danger" onClick={() => { setMenuOpen(false); signOut(); }}>

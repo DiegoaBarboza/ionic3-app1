@@ -26,6 +26,10 @@ usado em campo pelo dono da Zênite Robótica. Interface e textos em **portuguê
 - Edge function `send-alerts` (cron diário 10:00 UTC) manda push-resumo; o código no repo é o que está publicado.
 - Mudanças no banco pedem aprovação do usuário na hora (o Supabase pergunta); explique o que muda antes.
 
+## Manual (tela Ajuda, rota pública `/ajuda`)
+- Todo o texto do manual e das dúvidas fica em `src/data/manual.js`. **Mudou uma tela ou campo? Atualize o manual no mesmo commit.**
+- O botão "Ajuda desta tela" (menu Mais do projeto) abre a seção da aba atual via `AJUDA_DA_ABA`.
+
 ## Como o usuário quer ser tratado
 O usuário não é desenvolvedor: explique em linguagem simples, sem jargão, e diga com clareza o que já está no ar e o que não está.
 Subir para `master` (produção) só com o "sobe" do usuário.

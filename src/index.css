@@ -1994,3 +1994,203 @@ body.has-bottomnav .status-conexao {
   font-size: 12px;
   text-align: center;
 }
+
+/* ---------- Ajuda (manual + dúvidas) ---------- */
+.ajuda-busca:focus-within {
+  border-color: var(--brand-line);
+}
+
+.ajuda-busca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 14px;
+  margin-bottom: 14px;
+  border: 1px solid var(--border-field);
+  border-radius: 12px;
+  background: var(--field);
+  color: var(--text-dim);
+}
+
+.ajuda-busca input[type='search'] {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding-left: 0;
+  min-width: 0;
+}
+
+.ajuda-busca input[type='search']:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.ajuda-indice ol {
+  margin: 8px 0 0;
+  padding-left: 22px;
+  columns: 2;
+  column-gap: 28px;
+}
+
+.ajuda-indice li {
+  break-inside: avoid;
+  padding: 3px 0;
+  color: var(--text-dim);
+}
+
+.ajuda-indice button.btn-link {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--brand-text);
+  font-weight: 550;
+  text-align: left;
+}
+
+.ajuda-indice button.btn-link:hover {
+  text-decoration: underline;
+}
+
+.ajuda-secao {
+  margin-bottom: 14px;
+  scroll-margin-top: 86px;
+}
+
+.ajuda-secao h2 {
+  font-size: 18px;
+  margin: 0 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ajuda-resumo {
+  margin: 0 0 14px;
+  color: var(--text-2);
+}
+
+.ajuda-secao > .label {
+  margin: 14px 0 8px;
+}
+
+.ajuda-passos {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 6px;
+}
+
+.ajuda-campos {
+  margin: 0;
+  display: grid;
+  gap: 0;
+}
+
+.ajuda-campos > div {
+  display: grid;
+  grid-template-columns: minmax(150px, 34%) 1fr;
+  gap: 14px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+
+.ajuda-campos dt {
+  font-weight: 650;
+  color: var(--text);
+}
+
+.ajuda-campos dd {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.ajuda-dicas {
+  margin-top: 14px;
+}
+
+.ajuda-dicas ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+
+.ajuda-duvidas {
+  margin-bottom: 14px;
+}
+
+.ajuda-duvidas .label {
+  margin-bottom: 6px;
+}
+
+.ajuda-duvidas details {
+  border-top: 1px solid var(--line);
+}
+
+.ajuda-duvidas summary {
+  cursor: pointer;
+  padding: 11px 0;
+  font-weight: 600;
+  color: var(--text);
+  list-style-position: outside;
+}
+
+.ajuda-duvidas details p {
+  margin: 0 0 12px;
+  color: var(--text-2);
+}
+
+.ajuda-grupo {
+  font-size: 14px;
+  color: var(--text-dim);
+  margin: 4px 0 10px;
+}
+
+.ajuda-oculta,
+.ajuda-titulo-impressao {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .hide-mobile {
+    display: none;
+  }
+
+  .ajuda-indice ol {
+    columns: 1;
+  }
+
+  .ajuda-campos > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+@media print {
+  .no-print,
+  .ajuda .home-header,
+  .status-conexao {
+    display: none !important;
+  }
+
+  .ajuda-oculta,
+  .ajuda-titulo-impressao {
+    display: block;
+  }
+
+  .ajuda .panel {
+    box-shadow: none;
+  }
+
+  .ajuda-campos > div,
+  .ajuda details,
+  .ajuda-secao h2 {
+    break-inside: avoid;
+  }
+}

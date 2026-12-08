@@ -63,6 +63,11 @@ export default function Login() {
             {loading ? 'Entrando…' : 'Entrar'}
           </button>
         </form>
+        <p style={{ margin: '16px 0 0', textAlign: 'center', fontSize: 13 }}>
+          <a href="/ajuda" onClick={(e) => { e.preventDefault(); navigate('/ajuda'); }}>
+            Manual e dúvidas
+          </a>
+        </p>
       </div>
     </div>
   );
