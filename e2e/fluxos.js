@@ -219,6 +219,38 @@ export const testes = [
     }
   },
   {
+    nome: 'relatório de horas: KM ida, KM volta, pedágio e selo de aprovação',
+    async rodar({ page, store, base, ctx }) {
+      await ctx.addInitScript(() => {
+        window.print = () => {};
+      });
+      const snap = store.hours
+        .filter((h) => h.project_id === P1 && h.date >= '2026-12-01' && h.date <= '2026-12-05')
+        .map(({ id, date, start_time, end_time, lunch, almoco_minutos, hours, description, km_ida, km_volta, pedagio }) => ({
+          id, date, start_time, end_time, lunch: lunch ?? null, almoco_minutos, hours, description, km_ida, km_volta, pedagio
+        }));
+      store.aprovacoes.push({ id: 'ap1', project_id: P1, token: 'tok-ok', periodo_inicio: '2026-12-01', periodo_fim: '2026-12-05', snapshot: snap, total_horas: 52, status: 'aprovado', respondido_por: 'Maria Compras', respondido_em: '2026-12-06T13:00:00Z', criado_em: '2026-12-06T12:00:00Z' });
+      await page.goto(`${base}/project/${P1}/horas`, { waitUntil: 'networkidle' });
+      await page.locator('#h-pi').fill('2026-12-01');
+      await page.locator('#h-pf').fill('2026-12-05');
+      const [relatorio] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: /Relatório de horas/ }).click()]);
+      await relatorio.waitForLoadState();
+      const html = await relatorio.content();
+      confere(/KM ida/.test(html) && /KM volta/.test(html) && /Pedágio/.test(html), 'colunas de KM/pedágio faltando');
+      confere((await relatorio.locator('tbody tr').count()) === 5, 'relatório não tem as 5 jornadas do período');
+      confere(/Aprovado pelo cliente por <strong>Maria Compras/.test(html), 'selo de aprovação não saiu no relatório');
+      confere(!/Total do reembolso|composição/i.test(html), 'voltou a caixa de total de reembolso');
+    }
+  },
+  {
+    nome: 'construção de máquina: tela abre sem erro',
+    computador: true,
+    async rodar({ page, base }) {
+      await page.goto(`${base}/project/22222222-2222-2222-2222-222222222222/construcao`, { waitUntil: 'networkidle' });
+      await page.getByText('Elétrica').first().waitFor();
+    }
+  },
+  {
     nome: 'tema: troca entre automático, claro e escuro',
     async rodar({ page, base }) {
       await page.goto(base + '/', { waitUntil: 'networkidle' });

@@ -57,3 +57,17 @@ O logo em `public/logo-zenite.svg` é um placeholder. Substitua pelo arquivo ofi
 ## Backup manual
 
 Em qualquer tela dentro de um projeto (topo direito), os botões **Backup** (baixa um `.json` com tudo do projeto) e **Restaurar** (substitui os dados do projeto atual por um arquivo) servem de rede de segurança independente do Supabase.
+
+## Testes
+
+- `npm test` — testes de cálculo, fila offline, histórico e aprovação (Vitest). Rodam também no `npm run build`.
+- `npm run test:e2e` — testes de tela: sobe o app com um Supabase **simulado** (`e2e/mock-supabase.js`)
+  e percorre os fluxos principais no celular e no computador emulados (Playwright). Não toca no banco real.
+  - `npm run test:e2e -- horas` roda só os testes cujo nome contém "horas".
+  - `PRINTS=pasta npm run test:e2e` salva um print de cada teste.
+  - Precisa do Chromium do Playwright (`npx playwright install chromium` numa máquina nova).
+
+## Banco de dados
+
+O banco de produção já tem as tabelas; `supabase/schema.sql` é só o esqueleto original.
+As mudanças mais recentes estão em `supabase/migrations/` (histórico de alterações e aprovação pelo cliente).
