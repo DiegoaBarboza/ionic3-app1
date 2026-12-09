@@ -29,6 +29,10 @@ usado em campo pelo dono da Zênite Robótica. Interface e textos em **portuguê
 ## Manual (tela Ajuda, rota pública `/ajuda`)
 - Todo o texto do manual e das dúvidas fica em `src/data/manual.js`. **Mudou uma tela ou campo? Atualize o manual no mesmo commit.**
 - O botão "Ajuda desta tela" (menu Mais do projeto) abre a seção da aba atual via `AJUDA_DA_ABA`.
+- O manual em PDF (capa, sumário, capítulos com prints, glossário, contracapa) fica em `public/manual/Manual-Zentro-Projects.pdf`
+  e é gerado por `npm run manual`: `manual/capturar.js` tira os prints com dados fictícios (`manual/demo.js`, banco simulado,
+  nunca o banco real) e `manual/gerar.js` monta o PDF a partir do mesmo `src/data/manual.js`. Mudou tela/texto? Rode de novo e
+  confira o sumário. Os prints (`manual/prints/`) não vão para o git.
 
 ## Como o usuário quer ser tratado
 O usuário não é desenvolvedor: explique em linguagem simples, sem jargão, e diga com clareza o que já está no ar e o que não está.

@@ -67,7 +67,8 @@ function filtra(rows, params) {
   const order = params.get('order');
   if (order) {
     const [col, dir] = order.split(',')[0].split('.');
-    out = [...out].sort((a, b) => String(a[col] ?? '').localeCompare(String(b[col] ?? '')) * (dir === 'desc' ? -1 : 1));
+    const cmp = (x, y) => (typeof x === 'number' && typeof y === 'number' ? x - y : String(x ?? '').localeCompare(String(y ?? '')));
+    out = [...out].sort((a, b) => cmp(a[col], b[col]) * (dir === 'desc' ? -1 : 1));
   }
   return out;
 }

@@ -21,11 +21,11 @@ export function buildHoursReportHtml({ project, hours, periodStart, periodEnd, a
     .map(
       (h) => `
       <tr>
-        <td>${formatDate(h.date)}</td>
-        <td>${escapeHtml(h.start_time)}</td>
-        <td>${escapeHtml(h.end_time)}</td>
-        <td>${formatAlmoco(almocoMinutos(h))}</td>
-        <td>${formatHoras(h.hours)}</td>
+        <td class="nowrap">${formatDate(h.date)}</td>
+        <td class="nowrap">${escapeHtml(h.start_time)}</td>
+        <td class="nowrap">${escapeHtml(h.end_time)}</td>
+        <td class="nowrap">${formatAlmoco(almocoMinutos(h))}</td>
+        <td class="nowrap">${formatHoras(h.hours)}</td>
         <td>${escapeHtml(h.description)}</td>
         ${temDeslocamento ? `<td class="nowrap">${Number(h.km_ida) > 0 ? `${Number(h.km_ida)} km` : '—'}</td><td class="nowrap">${Number(h.km_volta) > 0 ? `${Number(h.km_volta)} km` : '—'}</td><td class="nowrap">${Number(h.pedagio) > 0 ? formatMoney(Number(h.pedagio)) : '—'}</td>` : ''}
       </tr>`

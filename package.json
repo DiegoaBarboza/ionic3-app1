@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "build:sem-testes": "vite build",
-    "test:e2e": "node e2e/rodar.js"
+    "test:e2e": "node e2e/rodar.js",
+    "manual": "node manual/capturar.js && node manual/gerar.js"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.1.0",

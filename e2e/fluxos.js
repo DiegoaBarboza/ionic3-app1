@@ -284,6 +284,10 @@ export const testes = [
       const pergunta = page.getByText('Recebi um adiantamento, mas o "A receber" não baixou. Por quê?');
       await pergunta.click();
       confere(await page.getByText('Só receitas do tipo "Pagamento" abatem').isVisible(), 'resposta não abriu');
+      await page.getByRole('tab', { name: 'Glossário' }).click();
+      confere(await page.getByText('Factory Acceptance Test').isVisible(), 'glossário não apareceu');
+      const pdf = await page.getByRole('link', { name: /Manual em PDF/ }).getAttribute('href');
+      confere(pdf === '/manual/Manual-Zentro-Projects.pdf', 'link do PDF errado: ' + pdf);
       await page.getByRole('button', { name: 'Voltar' }).click();
       await page.waitForURL(/\/horas$/);
     }

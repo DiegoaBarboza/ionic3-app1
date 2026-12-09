@@ -10,7 +10,8 @@ precacheAndRoute(self.__WB_MANIFEST);
 
 registerRoute(
   new NavigationRoute(createHandlerBoundToURL('/index.html'), {
-    denylist: [/^\/supabase\//]
+    // /manual/ é o PDF do manual: tem que abrir o arquivo, não o app.
+    denylist: [/^\/supabase\//, /^\/manual\//]
   })
 );
 
