@@ -41,3 +41,5 @@ dev-dist/
 # Manual: prints e HTML intermediário são gerados por `npm run manual`
 manual/prints/
 manual/.build/
+marketing/saida/
+marketing/.build/
