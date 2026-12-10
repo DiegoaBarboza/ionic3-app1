@@ -2,10 +2,19 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // localStorage e navigator.onLine de mentira (os testes rodam em Node)
 const mem = new Map();
+let limiteBytes = Infinity; // simula aparelho sem espaço
 globalThis.localStorage = {
   getItem: (k) => (mem.has(k) ? mem.get(k) : null),
-  setItem: (k, v) => mem.set(k, String(v)),
-  removeItem: (k) => mem.delete(k)
+  setItem: (k, v) => {
+    const total = [...mem].reduce((n, [kk, vv]) => n + (kk === k ? 0 : vv.length), 0) + String(v).length;
+    if (total > limiteBytes) throw new Error('QuotaExceededError');
+    mem.set(k, String(v));
+  },
+  removeItem: (k) => mem.delete(k),
+  key: (i) => [...mem.keys()][i] ?? null,
+  get length() {
+    return mem.size;
+  }
 };
 const nav = { onLine: true };
 Object.defineProperty(globalThis, 'navigator', { value: nav, configurable: true });
@@ -27,7 +36,22 @@ vi.mock('../lib/supabaseClient.js', () => ({
   }
 }));
 
-import { criarOuEnfileirar, descartar, ehErroDeRede, lerFila, pendentes, resumoFila, sincronizar } from '../lib/offline.js';
+import {
+  comPrazo,
+  criarOuEnfileirar,
+  descartar,
+  ehErroDeRede,
+  estaOffline,
+  guardarCache,
+  lerCache,
+  lerFila,
+  marcarComRede,
+  marcarSemRede,
+  pendentes,
+  resumoFila,
+  sincronizar,
+  ultimaCopiaLocal
+} from '../lib/offline.js';
 
 beforeEach(() => {
   mem.clear();
@@ -35,6 +59,8 @@ beforeEach(() => {
   nav.onLine = true;
   responder = () => ({ error: null });
   sessao = { user: { id: 'u1' } };
+  limiteBytes = Infinity;
+  marcarComRede();
 });
 
 const jornada = { date: '2026-11-16', start_time: '08:00', end_time: '17:00', hours: 8 };
@@ -170,5 +196,76 @@ describe('resumo da fila', () => {
     const r = await sincronizar();
     expect(r).toMatchObject({ enviados: 0, restantes: 1, semSessao: true });
     expect(inserts).toHaveLength(0);
+  });
+});
+
+describe('sem internet de verdade (celular diz que está conectado)', () => {
+  it('depois de uma falha de rede, o próximo lançamento vai direto pra fila, sem esperar a rede', async () => {
+    await criarOuEnfileirar('hours', 'p1', jornada, async () => {
+      throw new TypeError('Failed to fetch');
+    });
+    expect(estaOffline()).toBe(true);
+    const online = vi.fn();
+    const r = await criarOuEnfileirar('hours', 'p1', jornada, online);
+    expect(online).not.toHaveBeenCalled();
+    expect(r._pendente).toBe(true);
+    expect(lerFila()).toHaveLength(2);
+  });
+
+  it('a janela de "sem internet" expira sozinha e some quando uma chamada dá certo', () => {
+    const agora = Date.now();
+    marcarSemRede(agora);
+    expect(estaOffline(agora + 1000)).toBe(true);
+    expect(estaOffline(agora + 61000)).toBe(false);
+    marcarSemRede();
+    marcarComRede();
+    expect(estaOffline()).toBe(false);
+  });
+
+  it('erro de dado continua sendo erro mesmo dentro da janela sem rede', () => {
+    marcarSemRede();
+    expect(ehErroDeRede(new Error('duplicate key value'))).toBe(false);
+  });
+
+  it('chamada pendurada desiste no prazo e conta como erro de rede', async () => {
+    const err = await comPrazo(new Promise(() => {}), 20).catch((e) => e);
+    expect(ehErroDeRede(err)).toBe(true);
+  });
+
+  it('login que não renovou por falta de rede não é tratado como login expirado', async () => {
+    enfileirarDireto();
+    const { supabase } = await import('../lib/supabaseClient.js');
+    const original = supabase.auth.getSession;
+    supabase.auth.getSession = async () => ({ data: { session: null }, error: { name: 'AuthRetryableFetchError', message: 'Failed to fetch' } });
+    try {
+      const r = await sincronizar();
+      expect(r.semSessao).toBe(false);
+      expect(r.restantes).toBe(1);
+    } finally {
+      supabase.auth.getSession = original;
+    }
+  });
+});
+
+function enfileirarDireto() {
+  nav.onLine = false;
+  criarOuEnfileirar('hours', 'p1', jornada, async () => {});
+  nav.onLine = true;
+}
+
+describe('cópia local dos dados', () => {
+  it('sem espaço no aparelho, apaga as cópias de leitura pra guardar o lançamento', async () => {
+    guardarCache('projeto:p1', { hours: 'x'.repeat(500) });
+    limiteBytes = 600;
+    nav.onLine = false;
+    await criarOuEnfileirar('hours', 'p1', jornada, async () => {});
+    expect(lerFila()).toHaveLength(1);
+    expect(lerCache('projeto:p1')).toBeNull();
+  });
+
+  it('informa a data da cópia mais recente', () => {
+    expect(ultimaCopiaLocal()).toBeNull();
+    guardarCache('inicio', { projs: [] });
+    expect(ultimaCopiaLocal()).toBe(lerCache('inicio').em);
   });
 });

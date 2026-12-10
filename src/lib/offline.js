@@ -17,6 +17,8 @@ const FILA_KEY = 'zentro-fila-offline-v1';
 const CACHE_PREFIX = 'zentro-cache-v1:';
 export const EVENTO_FILA = 'zentro-fila-mudou';
 export const EVENTO_SINCRONIZADO = 'zentro-sincronizado';
+/** Mudou o estado da conexão (sem sinal de verdade / voltou). */
+export const EVENTO_CONEXAO = 'zentro-conexao-mudou';
 const TABELAS = ['hours', 'entries'];
 
 function storage() {
@@ -53,8 +55,42 @@ function avisar(nome) {
   }
 }
 
-export function estaOffline() {
+function semSinalNoAparelho() {
   return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
+
+/**
+ * O celular pode dizer que está "conectado" (4G ligado, Wi-Fi sem internet)
+ * e mesmo assim nada passar. Quando uma chamada falha por rede, o app
+ * considera "sem internet" por um minuto: abre com os dados guardados e põe
+ * lançamentos na fila na hora, sem ficar esperando a rede responder.
+ */
+const JANELA_SEM_REDE_MS = 60000;
+let semRedeAte = 0;
+
+export function marcarSemRede(agora = Date.now()) {
+  const estava = estaOffline();
+  semRedeAte = agora + JANELA_SEM_REDE_MS;
+  if (!estava) avisar(EVENTO_CONEXAO);
+}
+
+export function marcarComRede() {
+  if (!semRedeAte) return;
+  semRedeAte = 0;
+  avisar(EVENTO_CONEXAO);
+}
+
+export function estaOffline(agora = Date.now()) {
+  return semSinalNoAparelho() || agora < semRedeAte;
+}
+
+/** Desiste de esperar a rede depois de `ms` (sinal fraco pode deixar a chamada pendurada). */
+export function comPrazo(promessa, ms = 10000) {
+  let t;
+  const prazo = new Promise((_, rej) => {
+    t = setTimeout(() => rej(new Error('timeout: a internet não respondeu')), ms);
+  });
+  return Promise.race([promessa, prazo]).finally(() => clearTimeout(t));
 }
 
 /** Login expirado/sem sessão: não é culpa do lançamento — tenta de novo depois. */
@@ -65,7 +101,8 @@ export function ehErroDeSessao(err) {
 
 /** Erro de rede (sem sinal / servidor inalcançável), e não erro de dado inválido. */
 export function ehErroDeRede(err) {
-  if (estaOffline()) return true;
+  if (semSinalNoAparelho()) return true;
+  if (err?.name === 'AuthRetryableFetchError') return true;
   const msg = String(err?.message || err || '');
   return /failed to fetch|networkerror|network request failed|load failed|fetch failed|timeout|aborted/i.test(msg);
 }
@@ -76,8 +113,26 @@ export function lerFila() {
   return ler(FILA_KEY, []);
 }
 
+/** Apaga as cópias de leitura (dá pra baixar de novo); a fila nunca é apagada aqui. */
+export function liberarEspacoDoCache() {
+  const st = storage();
+  if (!st) return 0;
+  const chaves = [];
+  try {
+    for (let i = 0; i < st.length; i++) {
+      const k = st.key(i);
+      if (k && k.startsWith(CACHE_PREFIX)) chaves.push(k);
+    }
+    chaves.forEach((k) => st.removeItem(k));
+  } catch {
+    // sem acesso ao armazenamento
+  }
+  return chaves.length;
+}
+
 function gravarFila(fila) {
-  const ok = gravar(FILA_KEY, fila);
+  // lançamento vale mais que cópia de leitura: se faltar espaço, apaga as cópias e tenta de novo
+  const ok = gravar(FILA_KEY, fila) || (liberarEspacoDoCache() > 0 && gravar(FILA_KEY, fila));
   avisar(EVENTO_FILA);
   return ok;
 }
@@ -148,6 +203,25 @@ export async function pedirArmazenamentoPersistente() {
   }
 }
 
+/**
+ * Pergunta à nuvem se ela responde. Usa uma chamada simples (não passa pelo
+ * login, que sem internet fica tentando renovar e travaria a resposta).
+ * Qualquer resposta do servidor = tem internet. Atualiza o estado de conexão.
+ */
+export async function testarConexao(ms = 6000) {
+  if (semSinalNoAparelho()) return false;
+  const base = supabase.supabaseUrl;
+  if (!base || typeof fetch !== 'function') return !estaOffline();
+  try {
+    await comPrazo(fetch(`${base}/auth/v1/health`, { headers: { apikey: supabase.supabaseKey }, cache: 'no-store' }), ms);
+    marcarComRede();
+    return true;
+  } catch {
+    marcarSemRede();
+    return false;
+  }
+}
+
 let enviando = null;
 
 /**
@@ -159,16 +233,18 @@ export function sincronizar() {
   if (enviando) return enviando;
   enviando = (async () => {
     const resultado = { enviados: 0, comErro: 0, restantes: 0, semSessao: false };
-    if (estaOffline()) {
+    if (semSinalNoAparelho()) {
       resultado.restantes = lerFila().length;
       return resultado;
     }
     // garante login válido antes de enviar (renova se expirou enquanto estava sem sinal)
     try {
-      const { data } = await supabase.auth.getSession();
+      const { data, error } = await supabase.auth.getSession();
       if (!data?.session) {
         resultado.restantes = lerFila().length;
-        resultado.semSessao = true;
+        // não conseguiu renovar o login por falta de rede: não é login expirado
+        if (error && ehErroDeRede(error)) marcarSemRede();
+        else resultado.semSessao = true;
         return resultado;
       }
     } catch {
@@ -190,7 +266,9 @@ export function sincronizar() {
       if (!erro) {
         gravarFila(lerFila().filter((i) => i.localId !== item.localId));
         resultado.enviados++;
+        marcarComRede();
       } else if (ehErroDeRede(erro) || ehErroDeSessao(erro)) {
+        if (ehErroDeRede(erro)) marcarSemRede();
         break;
       } else {
         gravarFila(lerFila().map((i) => (i.localId === item.localId ? { ...i, erro: erro.message || String(erro) } : i)));
@@ -213,9 +291,14 @@ export function sincronizar() {
 export async function criarOuEnfileirar(tabela, projectId, payload, inserirOnline) {
   if (estaOffline()) return enfileirar(tabela, projectId, payload);
   try {
-    return await inserirOnline();
+    const criado = await inserirOnline();
+    marcarComRede();
+    return criado;
   } catch (err) {
-    if (ehErroDeRede(err)) return enfileirar(tabela, projectId, payload);
+    if (ehErroDeRede(err)) {
+      marcarSemRede();
+      return enfileirar(tabela, projectId, payload);
+    }
     throw err;
   }
 }
@@ -228,4 +311,22 @@ export function guardarCache(chave, dados) {
 
 export function lerCache(chave) {
   return ler(CACHE_PREFIX + chave, null);
+}
+
+/** Data/hora da cópia mais recente guardada no aparelho (qualquer tela). */
+export function ultimaCopiaLocal() {
+  const st = storage();
+  if (!st) return null;
+  let maior = null;
+  try {
+    for (let i = 0; i < st.length; i++) {
+      const k = st.key(i);
+      if (!k || !k.startsWith(CACHE_PREFIX)) continue;
+      const em = ler(k, null)?.em;
+      if (em && (!maior || em > maior)) maior = em;
+    }
+  } catch {
+    return maior;
+  }
+  return maior;
 }

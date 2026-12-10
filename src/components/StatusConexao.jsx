@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { EVENTO_FILA, lerFila, pedirArmazenamentoPersistente, resumoFila, sincronizar } from '../lib/offline.js';
+import { EVENTO_CONEXAO, EVENTO_FILA, estaOffline, lerFila, pedirArmazenamentoPersistente, resumoFila, sincronizar } from '../lib/offline.js';
 
 const INTERVALO_MS = 30000;
 
@@ -21,7 +21,7 @@ function plural(n, um, varios) {
  * estado, apagar o app ou limpar os dados do navegador perde o lançamento.
  */
 export default function StatusConexao() {
-  const [online, setOnline] = useState(() => navigator.onLine !== false);
+  const [online, setOnline] = useState(() => !estaOffline());
   const [fila, setFila] = useState(() => lerFila());
   const [enviando, setEnviando] = useState(false);
   const [ultimoEnvio, setUltimoEnvio] = useState(null);
@@ -50,18 +50,25 @@ export default function StatusConexao() {
       enviar();
     };
     const ficouOffline = () => setOnline(false);
+    // falha de rede de verdade (sinal fraco, Wi-Fi sem internet) também conta como sem internet
+    const mudouConexao = () => setOnline(!estaOffline());
+    window.addEventListener(EVENTO_CONEXAO, mudouConexao);
     window.addEventListener(EVENTO_FILA, atualizarFila);
     window.addEventListener('online', ficouOnline);
     window.addEventListener('offline', ficouOffline);
     // fila de outra aba / app reaberto
     window.addEventListener('storage', atualizarFila);
     enviar();
-    const t = setInterval(enviar, INTERVALO_MS);
+    const t = setInterval(() => {
+      setOnline(!estaOffline());
+      enviar();
+    }, INTERVALO_MS);
     return () => {
       window.removeEventListener(EVENTO_FILA, atualizarFila);
       window.removeEventListener('online', ficouOnline);
       window.removeEventListener('offline', ficouOffline);
       window.removeEventListener('storage', atualizarFila);
+      window.removeEventListener(EVENTO_CONEXAO, mudouConexao);
       clearInterval(t);
     };
   }, []);

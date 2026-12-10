@@ -7,10 +7,13 @@ import { edicoesPorRegistro } from '../lib/historico.js';
 import {
   EVENTO_FILA,
   EVENTO_SINCRONIZADO,
+  comPrazo,
   ehErroDeRede,
   estaOffline,
   guardarCache,
   lerCache,
+  marcarComRede,
+  marcarSemRede,
   pendentes
 } from '../lib/offline.js';
 
@@ -44,37 +47,41 @@ export function ProjectProvider({ projectId, children }) {
 
   const reload = useCallback(async () => {
     setError('');
-    // sem sinal: usa a cópia salva na hora, sem esperar as tentativas de rede
-    const cacheRapido = estaOffline() ? lerCache(`projeto:${projectId}`) : null;
-    if (cacheRapido) {
-      setProject(cacheRapido.dados.project);
-      setServerEntries(cacheRapido.dados.entries);
-      setServerHours(cacheRapido.dados.hours);
-      setOfflineDesde(cacheRapido.em);
+    const cache = lerCache(`projeto:${projectId}`);
+    const aplicar = (dados) => {
+      setProject(dados.project);
+      setServerEntries(dados.entries);
+      setServerHours(dados.hours);
+    };
+    // abre na hora com a cópia do aparelho (a nuvem atualiza a tela quando responder);
+    // sem sinal, fica só com ela, sem esperar as tentativas de rede
+    if (cache) {
+      aplicar(cache.dados);
       setLoading(false);
-      return;
+      if (estaOffline()) {
+        setOfflineDesde(cache.em);
+        return;
+      }
     }
     try {
-      const [p, e, h] = await Promise.all([getProject(projectId), listEntries(projectId), listHours(projectId)]);
-      setProject(p);
-      setServerEntries(e);
-      setServerHours(h);
+      const [p, e, h] = await comPrazo(Promise.all([getProject(projectId), listEntries(projectId), listHours(projectId)]));
+      marcarComRede();
+      aplicar({ project: p, entries: e, hours: h });
       setOfflineDesde(null);
       guardarCache(`projeto:${projectId}`, { project: p, entries: e, hours: h });
       recarregarHistorico();
     } catch (err) {
-      const cache = ehErroDeRede(err) ? lerCache(`projeto:${projectId}`) : null;
-      if (cache) {
-        setProject(cache.dados.project);
-        setServerEntries(cache.dados.entries);
-        setServerHours(cache.dados.hours);
+      if (ehErroDeRede(err)) marcarSemRede();
+      if (cache && ehErroDeRede(err)) {
         setOfflineDesde(cache.em);
-      } else {
+      } else if (!cache) {
         setError(
           ehErroDeRede(err)
-            ? 'Sem internet e este projeto ainda não foi aberto neste aparelho. Abra-o uma vez com sinal pra ficar disponível offline.'
+            ? 'Sem internet e este projeto ainda não foi guardado neste aparelho. Abra o app uma vez com sinal (o Início guarda os projetos em andamento).'
             : err.message
         );
+      } else {
+        setError(err.message);
       }
     } finally {
       setLoading(false);

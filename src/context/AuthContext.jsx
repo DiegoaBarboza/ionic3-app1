@@ -1,25 +1,58 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabaseClient.js';
-import { lerFila } from '../lib/offline.js';
+import { ehErroDeRede, estaOffline, lerFila, marcarSemRede, testarConexao } from '../lib/offline.js';
 import { confirmar } from '../lib/dialogo.js';
 
 const AuthContext = createContext(null);
 
+/**
+ * Login guardado no aparelho (o mesmo que o Supabase grava ao entrar).
+ * Sem internet o Supabase fica tentando renovar o login e a tela travava em
+ * "Carregando…": com isto o app abre na hora com o login guardado, e a
+ * renovação acontece por trás quando o sinal volta.
+ */
+export function lerSessaoGuardada() {
+  try {
+    const raw = globalThis.localStorage?.getItem(supabase.auth.storageKey);
+    const s = raw ? JSON.parse(raw) : null;
+    return s?.refresh_token && s?.user ? s : null;
+  } catch {
+    return null;
+  }
+}
+
 export function AuthProvider({ children }) {
-  const [session, setSession] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [session, setSession] = useState(() => lerSessaoGuardada());
+  const [loading, setLoading] = useState(() => !lerSessaoGuardada());
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setLoading(false);
+    let ativo = true;
+    // descobre logo se a internet responde (o celular pode dizer "conectado" sem nada passar)
+    testarConexao();
+    supabase.auth
+      .getSession()
+      .then(({ data, error }) => {
+        if (!ativo) return;
+        if (data.session) setSession(data.session);
+        else if (error && ehErroDeRede(error)) {
+          // sem rede pra renovar: continua com o login guardado
+          marcarSemRede();
+        } else if (!lerSessaoGuardada()) setSession(null);
+      })
+      .catch(() => {})
+      .finally(() => ativo && setLoading(false));
+
+    const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
+      if (newSession) setSession(newSession);
+      // só sai de verdade quando o login foi apagado (saiu da conta ou foi recusado pelo servidor);
+      // falha de rede ao renovar também chega aqui como "sem sessão" e não pode derrubar o app
+      else if (event === 'SIGNED_OUT' || !lerSessaoGuardada()) setSession(null);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      setSession(newSession);
-    });
-
-    return () => listener.subscription.unsubscribe();
+    return () => {
+      ativo = false;
+      listener.subscription.unsubscribe();
+    };
   }, []);
 
   async function signIn(email, password) {
@@ -42,7 +75,9 @@ export function AuthProvider({ children }) {
       });
       if (!ok) return;
     }
-    await supabase.auth.signOut();
+    // sem internet o servidor não responde: sai só deste aparelho
+    const { error } = await supabase.auth.signOut(estaOffline() ? { scope: 'local' } : undefined);
+    if (error && ehErroDeRede(error)) await supabase.auth.signOut({ scope: 'local' });
   }
 
   const value = { session, user: session?.user ?? null, loading, signIn, signOut };

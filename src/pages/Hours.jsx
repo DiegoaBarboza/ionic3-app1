@@ -27,7 +27,7 @@ import { ensureStagesSeeded, stageColor } from '../data/stages.js';
 import StatCard from '../components/StatCard.jsx';
 import MoneyInput from '../components/MoneyInput.jsx';
 import JornadaRapida from '../components/JornadaRapida.jsx';
-import { criarOuEnfileirar, descartar, estaOffline } from '../lib/offline.js';
+import { comPrazo, criarOuEnfileirar, descartar, estaOffline, guardarCache, lerCache } from '../lib/offline.js';
 import { exportarHoras } from '../lib/exportExcel.js';
 import { confirmar } from '../lib/dialogo.js';
 
@@ -86,9 +86,19 @@ export default function Hours() {
   useEffect(() => {
     if (!isMaquina) return;
     let active = true;
-    ensureStagesSeeded(project.id).then((s) => {
-      if (active) setStages(s.map((st) => ({ ...st, color: stageColor(st.stage_key) })));
-    });
+    const chave = `etapas:${project.id}`;
+    const mostrar = (s) => active && setStages(s.map((st) => ({ ...st, color: stageColor(st.stage_key) })));
+    // sem internet: usa as etapas guardadas no aparelho pra dar pra lançar mesmo assim
+    const guardadas = lerCache(chave)?.dados;
+    if (guardadas) mostrar(guardadas);
+    if (!estaOffline()) {
+      comPrazo(ensureStagesSeeded(project.id))
+        .then((s) => {
+          guardarCache(chave, s);
+          mostrar(s);
+        })
+        .catch(() => {});
+    }
     return () => {
       active = false;
     };

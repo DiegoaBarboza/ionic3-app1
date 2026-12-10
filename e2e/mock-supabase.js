@@ -139,6 +139,14 @@ export async function instalar(page, store, opcoes = {}) {
     const url = new URL(req.url());
     const json = (status, body, headers = {}) => route.fulfill({ status, contentType: 'application/json', headers, body: JSON.stringify(body) });
     if (store.__offline) return route.abort('internetdisconnected');
+    if (url.pathname.includes('/auth/v1/token')) {
+      // renovação do login: devolve um login novo, válido por 1 dia
+      store.__renovacoes = (store.__renovacoes || 0) + 1;
+      return json(200, {
+        access_token: 'x.eyJzdWIiOiJ1MSJ9.y', refresh_token: 'r2', expires_in: 86400, expires_at: Math.floor(Date.now() / 1000) + 86400, token_type: 'bearer',
+        user: { id: 'u1', email: 'teste@exemplo.com', aud: 'authenticated', role: 'authenticated' }
+      });
+    }
     if (url.pathname.includes('/functions/v1/correct-text')) {
       const body = JSON.parse(req.postData() || '{}');
       return json(200, { text: body.text });

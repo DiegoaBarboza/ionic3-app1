@@ -380,16 +380,20 @@ export const SECOES = [
     titulo: 'Trabalhar sem internet',
     para: 'todos',
     resumo:
-      'Sem sinal na planta? Registre jornadas e lançamentos normalmente. Eles ficam guardados no aparelho e sobem sozinhos quando a internet voltar.',
+      'Sem sinal na planta? O app abre normalmente com a cópia dos seus projetos guardada no aparelho. Registre jornadas e lançamentos: eles ficam guardados e sobem sozinhos quando a internet voltar.',
     passos: [
+      'Abra o app uma vez com internet: ele guarda no aparelho todos os projetos em andamento (não só os que você abriu).',
+      'Olhe o ícone no topo: verde "Online" = conectado à nuvem; cinza "Offline" = trabalhando com a cópia do aparelho; "Offline · 2" ou "2 a enviar" = lançamentos esperando subir.',
       'Registre normalmente. O item aparece com a etiqueta "aguardando envio".',
-      'Quando o sinal voltar, o app envia sozinho e a etiqueta some.',
+      'Quando o sinal voltar, o app envia sozinho e a etiqueta some. Para não esperar, toque no ícone → "Enviar e atualizar agora".',
       'Se algo ficar mais de 24 horas sem subir, aparece uma faixa vermelha de aviso.'
     ],
     dicas: [
       'Sem internet não é possível: editar ou excluir o que já foi enviado, ler nota pela foto, corrigir ortografia, faturas, anexos e aprovação do cliente.',
       'Não toque em Sair nem limpe os dados do navegador com itens pendentes: eles se perdem. O app pergunta antes de sair.',
-      'Se aparecer "🔒 Seu login expirou", entre de novo — os pendentes sobem logo depois.'
+      'Se aparecer "🔒 Seu login expirou", entre de novo — os pendentes sobem logo depois.',
+      'Celular "conectado" mas sem nada carregando (Wi-Fi da fábrica sem internet, sinal fraco)? O app percebe sozinho, passa para "Offline" e usa a cópia do aparelho.',
+      'Tocando no ícone você vê quantos lançamentos esperam envio e de quando é a cópia guardada no aparelho.'
     ],
     prints: [{ img: 'sem-internet', legenda: 'Jornada aguardando envio e faixa de aviso.' }]
   },
@@ -695,6 +699,7 @@ export const GLOSSARIO = [
   ['Fatura', 'Cobrança emitida ao cliente (nota fiscal), com valor e vencimento.'],
   ['Fila sem internet', 'Lançamentos guardados no aparelho, "aguardando envio", até a internet voltar.'],
   ['Histórico', 'Registro automático e inalterável de criações, alterações e exclusões.'],
+  ['Ícone de conexão', 'Selo no topo da tela: "Online" (verde), "Offline" (cinza) ou quantos lançamentos esperam envio. Tocando, envia e atualiza.'],
   ['Jornada', 'Registro de um dia de trabalho: data, horários, almoço, descrição e deslocamento.'],
   ['Lançamento', 'Movimento financeiro do projeto: um gasto ou uma receita.'],
   ['Margem prevista', 'Valor fixo da máquina menos o custo previsto da lista de peças.'],
@@ -744,7 +749,8 @@ export const DUVIDAS = [
   {
     grupo: 'Sem internet',
     perguntas: [
-      { p: 'Lancei sem sinal. Como sei se subiu?', r: 'Enquanto não sobe, o item mostra "aguardando envio". Quando a etiqueta some, está salvo.' },
+      { p: 'Lancei sem sinal. Como sei se subiu?', r: 'Enquanto não sobe, o item mostra "aguardando envio" e o ícone do topo mostra quantos faltam. Quando o ícone volta a "Online" verde e a etiqueta some, está salvo na nuvem.' },
+      { p: 'Estou sem internet e o projeto não abre.', r: 'O app só tem no aparelho o que já baixou com sinal. Ele guarda sozinho os projetos em andamento sempre que você abre o Início com internet. Projetos concluídos ou arquivados só ficam guardados se você os abrir com sinal.' },
       { p: 'Apareceu uma faixa vermelha dizendo que há lançamentos só neste aparelho.', r: 'Algo está há mais de 24 horas sem subir. Conecte numa internet boa e abra o app; se pedir login, entre de novo. Não desinstale o app nem limpe os dados antes disso.' },
       { p: 'Posso trocar de celular com lançamentos pendentes?', r: 'Não. Os pendentes estão só no aparelho antigo. Abra o app nele com internet até tudo subir; depois troque.' }
     ]

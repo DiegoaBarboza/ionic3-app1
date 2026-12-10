@@ -19,6 +19,9 @@ usado em campo pelo dono da Zênite Robótica. Interface e textos em **portuguê
 - Editar um item precisa levar a tela até o formulário (o usuário já achou que a edição não tinha salvado).
 - Valores em dinheiro: `MoneyInput` aceita "2250" = R$ 2.250 e "22,50" = R$ 22,50. Horas: `formatHoras` ("83,5h").
 - Fila sem internet (`src/lib/offline.js`): lançamentos ficam no localStorage até subir; não quebrar isso.
+- Sem internet o app **precisa abrir**: `AuthContext` usa o login guardado no aparelho (o Supabase trava ~30s tentando
+  renovar o token), Início/projeto mostram a cópia local na hora, `precarga.js` guarda todos os projetos em andamento,
+  e `marcarSemRede` cobre o "conectado mas nada passa". Ícone `IndicadorConexao` no topo. Teste e2e "login vencido" cobre isso.
 
 ## Banco (mudanças feitas por migration, ver `supabase/migrations/`)
 - `historico`: gravado **só por trigger** em hours/entries/faturas (antes/depois). O app só lê. Tela: aba Histórico.

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, Bell, BellOff, CalendarClock, CircleHelp, Clock, Factory, FolderOpen, LogOut, MoreVertical, Plus, Search, Upload, Users, Wallet, Wrench, X } from 'lucide-react';
 import StatCard from '../components/StatCard.jsx';
 import BotaoTema from '../components/BotaoTema.jsx';
+import IndicadorConexao from '../components/IndicadorConexao.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import Logo from '../components/Logo.jsx';
 import { createProject, listProjects, restoreProjectFromBackup } from '../data/projects.js';
@@ -10,11 +11,12 @@ import { listAllEntriesFinanceiro } from '../data/entries.js';
 import { listAllHoursFinanceiro } from '../data/hours.js';
 import { listFaturasEmAberto } from '../data/faturas.js';
 import { readBackupFile } from '../lib/backup.js';
+import { preCarregarProjetos } from '../lib/precarga.js';
 import { formatDateShort, formatHoras, formatMoney, todayLocal } from '../lib/calc.js';
 import { atividadePorProjeto, financeiroPorProjeto, resumoNegocio } from '../lib/aggregate.js';
 import { getPushStatus, pushSupported, subscribeToPush, unsubscribeFromPush } from '../lib/push.js';
 import MoneyInput from '../components/MoneyInput.jsx';
-import { EVENTO_SINCRONIZADO, ehErroDeRede, estaOffline, guardarCache, lerCache } from '../lib/offline.js';
+import { EVENTO_SINCRONIZADO, comPrazo, ehErroDeRede, estaOffline, guardarCache, lerCache, marcarComRede, marcarSemRede } from '../lib/offline.js';
 
 const emptyForm = {
   name: '',
@@ -128,6 +130,7 @@ export default function Home() {
   const [resumo, setResumo] = useState(null);
   const [offlineDesde, setOfflineDesde] = useState(null);
   const [loading, setLoading] = useState(true);
+  const mostrouCopia = useRef(false);
   const [error, setError] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(emptyForm);
@@ -168,7 +171,11 @@ export default function Home() {
 
   useEffect(() => {
     window.addEventListener(EVENTO_SINCRONIZADO, refresh);
-    return () => window.removeEventListener(EVENTO_SINCRONIZADO, refresh);
+    window.addEventListener('online', refresh);
+    return () => {
+      window.removeEventListener(EVENTO_SINCRONIZADO, refresh);
+      window.removeEventListener('online', refresh);
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -195,48 +202,70 @@ export default function Home() {
     }
   }
 
+  /** Põe na tela os números do Início (vindos da nuvem ou da cópia do aparelho). */
+  function aplicarInicio({ projs, entries, hours, faturasAbertas }) {
+    setProjects(projs);
+    const fin = financeiroPorProjeto(projs, entries, hours);
+    setFinanceiro(fin);
+    setAtividade(atividadePorProjeto(hours));
+    const hoje = todayLocal();
+    setResumo(resumoNegocio({ entries, hours, faturasAbertas, financeiro: fin, mes: hoje.slice(0, 7), hoje }));
+    const porProjeto = {};
+    for (const f of faturasAbertas) {
+      if (f.vencimento >= hoje) continue;
+      const atual = porProjeto[f.project_id] || { qtd: 0, total: 0 };
+      porProjeto[f.project_id] = { qtd: atual.qtd + 1, total: atual.total + (Number(f.valor) || 0) };
+    }
+    setAtrasadas(porProjeto);
+  }
+
   async function refresh() {
     setLoading(true);
     setError('');
+    const cache = lerCache('inicio');
+    // abre na hora com a cópia do aparelho; a nuvem atualiza a tela quando responder
+    if (cache && !mostrouCopia.current) {
+      mostrouCopia.current = true;
+      aplicarInicio(cache.dados);
+    }
+    if (cache && estaOffline()) {
+      setOfflineDesde(cache.em);
+      setLoading(false);
+      return;
+    }
     try {
-      let projs, entries, hours, faturasAbertas;
-      const cacheRapido = estaOffline() ? lerCache('inicio') : null;
-      try {
-        if (cacheRapido) throw new Error('offline');
-        [projs, entries, hours, faturasAbertas] = await Promise.all([
+      const [projs, entries, hours, faturasAbertas] = await comPrazo(
+        Promise.all([
           listProjects(),
           listAllEntriesFinanceiro(),
           listAllHoursFinanceiro(),
           // se a consulta de faturas falhar, a tela continua funcionando
           listFaturasEmAberto().catch(() => [])
-        ]);
-        guardarCache('inicio', { projs, entries, hours, faturasAbertas });
-        setOfflineDesde(null);
-      } catch (err) {
-        const cache = ehErroDeRede(err) ? lerCache('inicio') : null;
-        if (!cache) throw err;
-        ({ projs, entries, hours, faturasAbertas } = cache.dados);
-        setOfflineDesde(cache.em);
-      }
-      setProjects(projs);
-      const fin = financeiroPorProjeto(projs, entries, hours);
-      setFinanceiro(fin);
-      setAtividade(atividadePorProjeto(hours));
-      const hoje = todayLocal();
-      setResumo(resumoNegocio({ entries, hours, faturasAbertas, financeiro: fin, mes: hoje.slice(0, 7), hoje }));
-      const porProjeto = {};
-      for (const f of faturasAbertas) {
-        if (f.vencimento >= hoje) continue;
-        const atual = porProjeto[f.project_id] || { qtd: 0, total: 0 };
-        porProjeto[f.project_id] = { qtd: atual.qtd + 1, total: atual.total + (Number(f.valor) || 0) };
-      }
-      setAtrasadas(porProjeto);
+        ])
+      );
+      marcarComRede();
+      guardarCache('inicio', { projs, entries, hours, faturasAbertas });
+      aplicarInicio({ projs, entries, hours, faturasAbertas });
+      setOfflineDesde(null);
+      // por trás: guarda todos os projetos em andamento pra abrir sem internet
+      preCarregarProjetos(projs);
     } catch (err) {
-      setError(err.message);
+      if (ehErroDeRede(err)) marcarSemRede();
+      if (cache && ehErroDeRede(err)) {
+        aplicarInicio(cache.dados);
+        setOfflineDesde(cache.em);
+      } else {
+        setError(
+          ehErroDeRede(err)
+            ? 'Sem internet e nada guardado neste aparelho ainda. Abra o app uma vez com sinal para ele guardar seus projetos.'
+            : err.message
+        );
+      }
     } finally {
       setLoading(false);
     }
   }
+
 
   async function handleCreate(e) {
     e.preventDefault();
@@ -287,6 +316,7 @@ export default function Home() {
       <header className="home-header">
         <Logo height={32} />
         <div className="topbar-right">
+          <IndicadorConexao />
           {pushSupported() && (
             <button
               className="ghost icon-btn"

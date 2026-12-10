@@ -1,6 +1,6 @@
 // Fluxos testados. Cada teste recebe { page, store, base } — `store` é o
 // "banco" simulado, para conferir o que o app gravou de verdade.
-import { P1, instalar } from './mock-supabase.js';
+import { P1, P2, instalar } from './mock-supabase.js';
 
 function confere(cond, msg) {
   if (!cond) throw new Error(msg);
@@ -120,6 +120,63 @@ export const testes = [
       await page.evaluate(() => window.dispatchEvent(new Event('online')));
       await faixa.filter({ hasText: 'enviado' }).waitFor({ timeout: 8000 });
       confere(store.hours.some((h) => h.description === 'Jornada lançada sem sinal'), 'jornada não chegou ao servidor depois que o sinal voltou');
+    }
+  },
+  {
+    nome: 'sem internet e login vencido: app abre na hora e lança jornada em projeto nunca aberto',
+    async rodar({ page, store, base }) {
+      // 1) com sinal: abre só o Início; o app guarda por trás os projetos em andamento
+      await page.goto(base + '/', { waitUntil: 'networkidle' });
+      await page.locator('.conexao-pill', { hasText: 'Online' }).waitFor();
+      await page.waitForFunction((pid) => !!localStorage.getItem('zentro-cache-v1:projeto:' + pid), P1, { timeout: 8000 });
+      // 2) o login vence enquanto o celular está sem internet (Wi-Fi/4G "conectado", mas nada passa)
+      await page.addInitScript(() => {
+        const k = 'sb-mockref-auth-token';
+        const s = JSON.parse(localStorage.getItem(k));
+        s.expires_at = Math.floor(Date.now() / 1000) - 3600;
+        localStorage.setItem(k, JSON.stringify(s));
+      });
+      store.__offline = true;
+      const t0 = Date.now();
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.getByText('Linha robótica de montagem de rodas').first().waitFor({ timeout: 5000 });
+      confere(Date.now() - t0 < 5000, 'demorou para abrir sem internet');
+      confere(!(await page.getByText('Carregando…', { exact: true }).isVisible().catch(() => false)), 'ficou em Carregando…');
+      await page.locator('.conexao-pill', { hasText: 'Offline' }).waitFor({ timeout: 12000 });
+      // 3) abre um projeto que nunca foi aberto neste aparelho e lança a jornada
+      await page.goto(`${base}/project/${P1}/horas`, { waitUntil: 'domcontentloaded' });
+      await page.locator('#h-desc, textarea').first().fill('Jornada sem sinal e login vencido');
+      await page.getByRole('button', { name: 'Registrar jornada' }).click();
+      await page.locator('.conexao-pill', { hasText: 'Offline · 1' }).waitFor({ timeout: 8000 });
+      confere(!store.hours.some((h) => h.description === 'Jornada sem sinal e login vencido'), 'gravou no servidor sem internet');
+      // 4) o sinal volta: pelo ícone, envia e atualiza
+      store.__offline = false;
+      await page.locator('.conexao-pill').click();
+      await page.getByRole('button', { name: /Enviar e atualizar agora/ }).click();
+      await page.locator('.conexao-aviso', { hasText: '1 lançamento enviado' }).waitFor({ timeout: 10000 });
+      confere(store.hours.some((h) => h.description === 'Jornada sem sinal e login vencido'), 'jornada não chegou ao servidor');
+      confere(store.__renovacoes >= 1, 'não renovou o login quando o sinal voltou');
+      await page.locator('.conexao-pill', { hasText: 'Online' }).waitFor();
+    }
+  },
+  {
+    nome: 'sem internet: projeto de máquina lança jornada com a área guardada no aparelho',
+    async rodar({ page, store, base }) {
+      await page.goto(base + '/', { waitUntil: 'networkidle' });
+      await page.waitForFunction((pid) => !!localStorage.getItem('zentro-cache-v1:etapas:' + pid), P2, { timeout: 8000 });
+      store.__offline = true;
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.locator('.conexao-pill', { hasText: 'Offline' }).waitFor({ timeout: 12000 });
+      await page.goto(`${base}/project/${P2}/horas`, { waitUntil: 'domcontentloaded' });
+      const area = page.locator('#h-area');
+      await area.waitFor();
+      await page.waitForFunction(() => document.querySelectorAll('#h-area option').length > 1, null, { timeout: 5000 });
+      await area.selectOption({ label: 'Elétrica' });
+      await page.locator('#h-desc, textarea').first().fill('Painel elétrico sem sinal');
+      await page.getByRole('button', { name: 'Registrar jornada' }).click();
+      await page.locator('.conexao-pill', { hasText: 'Offline · 1' }).waitFor({ timeout: 8000 });
+      const fila = await page.evaluate(() => JSON.parse(localStorage.getItem('zentro-fila-offline-v1')));
+      confere(fila.length === 1 && fila[0].payload.stage_id === 's1', 'jornada da máquina não foi guardada com a área: ' + JSON.stringify(fila));
     }
   },
   {

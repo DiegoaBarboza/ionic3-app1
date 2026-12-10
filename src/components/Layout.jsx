@@ -21,6 +21,7 @@ import {
   CircleHelp
 } from 'lucide-react';
 import BotaoTema from './BotaoTema.jsx';
+import IndicadorConexao from './IndicadorConexao.jsx';
 import { AJUDA_DA_ABA } from '../data/manual.js';
 import Logo from './Logo.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -254,6 +255,7 @@ function LayoutInner() {
             </div>
           </div>
           <div className="topbar-right">
+            <IndicadorConexao />
             {project?.status && project.status !== 'andamento' && (
               <span className={'badge' + (project.status === 'concluido' ? ' positive' : '')}>{STATUS_LABEL[project.status]}</span>
             )}
