@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zentro Projects</title>
+<meta name="claude:search" content="Site de apresentação do Zentro Projects, sistema de gestão de projetos para integradoras de automação, robótica e serviço técnico em campo. Mostra telas reais do sistema, como funciona do apontamento de horas à fatura, uma calculadora de horas não cobradas, o módulo de construção de máquinas e perguntas frequentes. Visual claro em branco e índigo, como uma landing page de software.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Horas de campo, deslocamento, gastos, aprovação do cliente e faturas de cada projeto, do celular do técnico ao relatório do cliente. Feito para integradoras de automação, robótica e serviço técnico.">
+<meta name="theme-color" content="#5b54f0">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Zentro Projects · Hora trabalhada em campo é hora cobrada">
+<meta property="og:description" content="Gestão de projetos para integradoras de automação, robótica e serviço técnico: horas, deslocamento, aprovação do cliente e faturas.">
+<meta property="og:image" content="assets/og.png">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/zentro-mark.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* VOICE  occasion: a product site that sells to owners of automation integrators; confident, technical, calm
+   IDEA   a technical drawing of the workday: real screens annotated with leader lines, on a faint drafting grid
+   PICTURE laptop + phone with the real app, annotated like a drawing (KM, pedágio, aprovação)
+   COLOUR white ground, Zentro indigo #5b54f0 leads, amber #f5a524 marks what matters, one deep indigo band (not black)
+   TYPE   Sora display + Inter text (the app's own fonts)
+   LAYOUT laptop: title across the top, picture full width beneath; phone: title, buttons, picture */
+@font-face { font-family: Sora; src: url('assets/fonts/sora.woff2') format('woff2'); font-weight: 100 800; font-display: swap; }
+@font-face { font-family: Inter; src: url('assets/fonts/inter.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { color-scheme: light; --bg: #ffffff; --soft: #f6f6fe; --tint: #eeedfe; --ink: #14162b; --muted: #555b75; --line: #e5e6f2; --indigo: #5b54f0; --indigo-2: #4338ca; --deep: #1d1856; --deep-2: #2a2280; --amber: #f5a524; --amber-ink: #8a5300; --green: #0f9d63; --red: #d93f45; --r: 18px; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 Inter, system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+h1, h2, h3 { font-family: Sora, Inter, sans-serif; letter-spacing: -.02em; line-height: 1.08; margin: 0; }
+h2 { font-size: clamp(30px, 4vw, 46px); font-weight: 700; }
+h3 { font-size: 20px; font-weight: 650; letter-spacing: -.01em; line-height: 1.25; }
+p { margin: 0; }
+.wrap { max-width: 1240px; margin: 0 auto; }
+.band { padding-block: clamp(64px, 8vw, 112px); padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px)); padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px)); }
+.lead { font-size: clamp(17px, 1.6vw, 19px); color: var(--muted); max-width: 640px; }
+.tag { display: inline-flex; align-items: center; gap: 8px; font: 600 14px Inter; color: var(--indigo-2); background: var(--tint); border-radius: 99px; padding: 6px 14px 6px 10px; margin-bottom: 18px; }
+.tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 4px #f5a52433; }
+.sec-head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 24px 64px; align-items: end; margin-bottom: 48px; }
+.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Botões */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 14px; font: 600 16px Inter; text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s; white-space: nowrap; }
+.btn-p { background: var(--indigo); color: #fff; box-shadow: 0 8px 22px #5b54f040, inset 0 1px 0 #ffffff33; }
+.btn-p:hover { background: var(--indigo-2); transform: translateY(-1px); box-shadow: 0 12px 28px #5b54f055; }
+.btn-s { background: #fff; color: var(--ink); border-color: var(--line); }
+.btn-s:hover { border-color: #c9c7f7; background: var(--soft); }
+.btn:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid #5b54f066; outline-offset: 3px; }
+
+/* Topo */
+.topo { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: #ffffffd9; backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid #e5e6f200; transition: border-color .2s; padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px)); padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px)); }
+body::before { content: ''; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: #fff; z-index: 21; }
+.topo.rolou { border-bottom-color: var(--line); }
+.topo .wrap { display: flex; align-items: center; gap: 28px; height: 72px; }
+.logo { display: flex; align-items: center; gap: 11px; font: 700 20px Sora; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
+.logo img { width: 36px; height: 36px; }
+.logo span { color: var(--indigo); font-weight: 500; }
+.menu { display: flex; gap: 26px; margin-left: auto; }
+.menu a { text-decoration: none; font: 500 15px Inter; color: var(--muted); }
+.menu a:hover { color: var(--ink); }
+.topo .btn { min-height: 44px; padding: 0 18px; font-size: 15px; }
+.burger { display: none; margin-left: auto; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #fff; align-items: center; justify-content: center; cursor: pointer; color: var(--ink); }
+
+/* Hero */
+.hero { position: relative; padding-top: clamp(40px, 6vw, 84px); padding-bottom: 0; background: radial-gradient(900px 520px at 85% -10%, #dedbff 0%, transparent 65%), radial-gradient(700px 420px at -10% 30%, #fff1d6 0%, transparent 60%), var(--bg); overflow: hidden; }
+.hero::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(#5b54f00d 1px, transparent 1px), linear-gradient(90deg, #5b54f00d 1px, transparent 1px); background-size: 44px 44px; mask-image: linear-gradient(#000 0%, #000 55%, transparent 95%); -webkit-mask-image: linear-gradient(#000 0%, #000 55%, transparent 95%); pointer-events: none; }
+.hero .wrap { position: relative; }
+.hero-top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 28px 64px; align-items: end; }
+.hero h1 { font-size: clamp(40px, 6.2vw, 76px); font-weight: 700; line-height: 1.02; letter-spacing: -.03em; }
+.hero h1 b { font-weight: 700; color: var(--indigo); }
+.hero .lead { margin-bottom: 28px; }
+.acoes { display: flex; flex-wrap: wrap; gap: 12px; }
+.provas { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 22px; font: 500 14.5px Inter; color: var(--muted); }
+.provas span { display: inline-flex; align-items: center; gap: 7px; }
+.provas .ico { width: 17px; height: 17px; color: var(--green); stroke-width: 2.6; }
+
+.palco { position: relative; margin: clamp(44px, 6vw, 72px) auto 0; max-width: 1120px; padding: 0 0 0 clamp(0px, 9vw, 120px); }
+.pc { border-radius: 16px 16px 0 0; overflow: hidden; background: #fff; box-shadow: 0 -2px 0 #fff inset, 0 30px 80px #2a22801f, 0 0 0 1px #dcdcf0; }
+.pc .barra { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #f1f1f8; border-bottom: 1px solid #e3e3ef; }
+.pc .barra i { width: 11px; height: 11px; border-radius: 50%; background: #ff6b6b; }
+.pc .barra i:nth-child(2) { background: #ffc145; } .pc .barra i:nth-child(3) { background: #3ecf8e; }
+.pc .barra b { margin: 0 auto; width: min(320px, 45%); height: 20px; border-radius: 8px; background: #fff; border: 1px solid #e3e3ef; font: 500 11.5px/18px Inter; color: #8a8fa8; text-align: center; overflow: hidden; }
+.cel { background: #11132a; border-radius: 40px; padding: 9px; box-shadow: 0 30px 70px #1d185640, 0 0 0 1px #2c2f52; }
+.cel img { border-radius: 32px; width: 100%; }
+.palco .cel { position: absolute; left: 0; bottom: -60px; width: clamp(150px, 22vw, 270px); }
+.nota { position: absolute; display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 16px; padding: 12px 16px 12px 12px; box-shadow: 0 18px 40px #1d18562a, 0 0 0 1px #e8e8f4; font: 500 14px/1.35 Inter; color: var(--muted); white-space: nowrap; }
+.nota b { display: block; color: var(--ink); font-weight: 650; font-size: 15px; }
+.nota .bola { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.nota .bola .ico { width: 20px; height: 20px; }
+.n1 { right: -18px; top: 16%; } .n1 .bola { background: #e3f7ee; color: var(--green); }
+.n2 { right: 6%; bottom: 14%; } .n2 .bola { background: #fff3dc; color: var(--amber-ink); }
+.n3 { left: clamp(120px, 21vw, 300px); top: -26px; } .n3 .bola { background: var(--tint); color: var(--indigo); }
+@media (prefers-reduced-motion: no-preference) {
+  .nota { animation: flutua 7s ease-in-out infinite; }
+  .n2 { animation-delay: -2.3s; } .n3 { animation-delay: -4.6s; }
+  @keyframes flutua { 50% { transform: translateY(-8px); } }
+}
+
+/* Faixa de público */
+.publico { border-block: 1px solid var(--line); background: #fff; position: relative; z-index: 1; padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px)); padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px)); }
+.publico .wrap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px 40px; align-items: center; padding-block: 26px; }
+.publico p { font: 600 15px Inter; color: var(--muted); }
+.publico ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+.publico li { display: inline-flex; align-items: center; gap: 8px; font: 600 15px Inter; color: var(--ink); background: var(--soft); border: 1px solid var(--line); border-radius: 99px; padding: 8px 16px; }
+.publico li .ico { width: 18px; height: 18px; color: var(--indigo); }
+
+/* Antes x depois */
+.compara { border: 1px solid var(--line); border-radius: 24px; overflow: hidden; background: #fff; }
+.compara .linha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.compara .linha + .linha { border-top: 1px solid var(--line); }
+.compara .cab { font: 700 15px Sora; }
+.compara .cab > div { padding: 18px 28px; display: flex; align-items: center; gap: 10px; }
+.compara .cab > div:first-child { background: #fbf6f6; color: #9b2c31; }
+.compara .cab > div:last-child { background: var(--tint); color: var(--indigo-2); }
+.compara .c { padding: 20px 28px; display: flex; gap: 14px; align-items: flex-start; font-size: 16px; }
+.compara .c:first-child { color: var(--muted); background: #fffdfd; }
+.compara .c:last-child { border-left: 1px solid var(--line); }
+.compara .c b { color: var(--ink); font-weight: 600; }
+.compara .c .ico { width: 20px; height: 20px; margin-top: 3px; }
+.compara .c:first-child .ico { color: #d9777b; }
+.compara .c:last-child .ico { color: var(--green); stroke-width: 2.6; }
+
+/* Como funciona */
+.como { background: var(--soft); }
+.fluxo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: 40px 72px; align-items: center; }
+.passos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: p; }
+.passo { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 4px 16px; width: 100%; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 18px; padding: 18px 20px; cursor: pointer; font: inherit; color: inherit; transition: background .2s, border-color .2s, box-shadow .2s; }
+.passo:hover { background: #ffffffaa; }
+.passo .num { grid-row: span 2; width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; background: #fff; border: 1px solid var(--line); color: var(--indigo); transition: background .2s, color .2s; }
+.passo .num .ico { width: 24px; height: 24px; }
+.passo h3 { font-size: 19px; align-self: end; }
+.passo p { color: var(--muted); font-size: 15.5px; line-height: 1.5; }
+.passo[aria-selected=true] { background: #fff; border-color: var(--line); box-shadow: 0 14px 36px #2a228014; }
+.passo[aria-selected=true] .num { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+.passo .barra-t { position: absolute; left: 20px; right: 20px; bottom: 0; height: 3px; border-radius: 3px; background: transparent; overflow: hidden; }
+.passo[aria-selected=true] .barra-t::after { content: ''; display: block; height: 100%; width: 0; background: var(--amber); animation: enche var(--tempo, 6s) linear forwards; }
+.pausado .passo .barra-t::after { animation: none !important; width: 0 !important; }
+@keyframes enche { to { width: 100%; } }
+.vitrine-cel { position: relative; justify-self: center; width: 100%; max-width: 360px; }
+.vitrine-cel .cel { position: relative; }
+.vitrine-cel .tela { position: relative; border-radius: 32px; overflow: hidden; aspect-ratio: 412 / 915; background: #fff; }
+.vitrine-cel .tela img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 0; opacity: 0; transition: opacity .45s ease, transform .45s ease; transform: scale(1.015); }
+.vitrine-cel .tela img.on { opacity: 1; transform: none; }
+.vitrine-cel .legenda { margin-top: 18px; text-align: center; font: 500 14px Inter; color: var(--muted); min-height: 22px; }
+
+/* Calculadora */
+.calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; border-radius: 28px; overflow: hidden; border: 1px solid var(--line); background: #fff; box-shadow: 0 30px 70px #2a228012; }
+.calc form { padding: clamp(24px, 4vw, 44px); display: grid; gap: 26px; }
+.campo label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: 600 16px Inter; margin-bottom: 12px; }
+.campo output { font: 700 18px Sora; color: var(--indigo); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.campo small { display: block; color: var(--muted); font-size: 14px; margin-top: 8px; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; cursor: pointer; --p: 50%; }
+input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 8px; background: linear-gradient(90deg, var(--indigo) var(--p), #e7e6f7 var(--p)); }
+input[type=range]::-moz-range-track { height: 8px; border-radius: 8px; background: linear-gradient(90deg, var(--indigo) var(--p), #e7e6f7 var(--p)); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border-radius: 50%; background: #fff; border: 7px solid var(--indigo); box-shadow: 0 4px 12px #5b54f055; }
+input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 7px solid var(--indigo); box-shadow: 0 4px 12px #5b54f055; }
+.resultado { background: linear-gradient(160deg, var(--deep-2), var(--deep)); color: #e9e8ff; padding: clamp(24px, 4vw, 44px); display: flex; flex-direction: column; gap: 18px; position: relative; overflow: hidden; }
+.resultado::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(#ffffff0c 1px, transparent 1px), linear-gradient(90deg, #ffffff0c 1px, transparent 1px); background-size: 32px 32px; pointer-events: none; }
+.resultado > * { position: relative; }
+.resultado .rot { font: 600 15px Inter; color: #c9c6ff; }
+.resultado .valor { font: 700 clamp(44px, 6vw, 68px)/1 Sora; letter-spacing: -.03em; color: #fff; font-variant-numeric: tabular-nums; }
+.resultado .ano { font: 600 18px Inter; color: var(--amber); }
+.resultado .conta { margin-top: auto; border-top: 1px solid #ffffff22; padding-top: 18px; font-size: 14.5px; color: #c9c6ff; line-height: 1.6; }
+.resultado .conta b { color: #fff; font-weight: 600; }
+.resultado .btn { align-self: flex-start; background: #fff; color: var(--deep); }
+.resultado .btn:hover { background: #f0efff; }
+
+/* Recursos */
+.grade-rec { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.rec { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 26px; display: flex; flex-direction: column; gap: 10px; transition: border-color .2s, transform .2s, box-shadow .2s; }
+.rec:hover { border-color: #cfcdf6; transform: translateY(-2px); box-shadow: 0 18px 40px #2a228012; }
+.rec .bola { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--tint); color: var(--indigo); margin-bottom: 6px; }
+.rec p { color: var(--muted); font-size: 15.5px; line-height: 1.55; }
+.rec.ia { grid-column: span 2; background: linear-gradient(135deg, #f3f2ff, #fff 60%); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 28px; }
+.rec.ia .bola { background: var(--indigo); color: #fff; }
+.rec.ia ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; align-content: center; }
+.rec.ia li { display: flex; gap: 12px; align-items: flex-start; font-size: 15.5px; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.rec.ia li b { color: var(--ink); font-weight: 600; }
+.rec.ia li .ico { color: var(--amber-ink); width: 20px; height: 20px; margin-top: 2px; }
+
+/* Máquinas */
+.maquinas { background: radial-gradient(800px 500px at 100% 0%, #3c32b0 0%, transparent 60%), linear-gradient(170deg, #241d6e 0%, var(--deep) 70%); color: #e9e8ff; position: relative; overflow: hidden; }
+.maquinas::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(#ffffff09 1px, transparent 1px), linear-gradient(90deg, #ffffff09 1px, transparent 1px); background-size: 44px 44px; pointer-events: none; }
+.maquinas .wrap { position: relative; }
+.maquinas .tag { background: #ffffff14; color: #fff; }
+.maquinas .lead { color: #c9c6ff; }
+.maq { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.maq .pc { border-radius: 14px; box-shadow: 0 40px 90px #0b082e88, 0 0 0 1px #ffffff1f; }
+.maq ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.maq li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 2px 14px; background: #ffffff0d; border: 1px solid #ffffff1a; border-radius: 16px; padding: 16px; }
+.maq li .bola { grid-row: span 2; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: #f5a5241f; color: var(--amber); }
+.maq li h3 { color: #fff; font-size: 17px; }
+.maq li p { font-size: 15px; color: #c9c6ff; line-height: 1.5; }
+
+/* Relatório */
+.rel { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 56px; align-items: center; }
+.papel { position: relative; background: #fff; border-radius: 10px; box-shadow: 0 30px 70px #2a22801c, 0 0 0 1px #e3e3ef; padding: 10px; transform: rotate(-1deg); }
+.papel img { border-radius: 4px; }
+.pino { position: absolute; display: flex; align-items: center; gap: 8px; font: 600 13.5px Inter; color: var(--ink); background: #fff; border-radius: 99px; padding: 6px 12px 6px 6px; box-shadow: 0 10px 24px #1d185626, 0 0 0 1px #e8e8f4; white-space: nowrap; transform: rotate(1deg); }
+.pino i { width: 22px; height: 22px; border-radius: 50%; background: var(--amber); color: #3b2500; display: grid; place-items: center; font: 700 12px Sora; font-style: normal; }
+.p1 { top: 20%; right: 2%; } .p2 { top: 48%; left: -2%; } .p3 { bottom: 8%; right: 18%; }
+.lista-ok { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 14px; }
+.lista-ok li { display: flex; gap: 14px; align-items: flex-start; font-size: 16.5px; color: var(--muted); }
+.lista-ok li b { color: var(--ink); font-weight: 600; }
+.lista-ok i { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--amber); color: #3b2500; display: grid; place-items: center; font: 700 13px Sora; font-style: normal; margin-top: 1px; }
+
+/* Confiança + implantação */
+.conf { background: var(--soft); }
+.grade-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.conf .rec .bola { background: #e3f7ee; color: var(--green); }
+.origem { margin-top: 18px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px 28px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 26px 30px; }
+.origem img { width: 56px; height: 56px; }
+.origem p { color: var(--muted); }
+.origem b { color: var(--ink); }
+
+.impl { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; align-items: stretch; }
+.trilha { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; position: relative; }
+.trilha li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 4px 18px; padding-bottom: 26px; position: relative; }
+.trilha li:last-child { padding-bottom: 0; }
+.trilha li::before { content: ''; position: absolute; left: 23px; top: 48px; bottom: 0; width: 2px; background: repeating-linear-gradient(var(--line) 0 6px, transparent 6px 11px); }
+.trilha li:last-child::before { display: none; }
+.trilha .n { grid-row: span 2; width: 48px; height: 48px; border-radius: 50%; background: #fff; border: 2px solid var(--indigo); color: var(--indigo); display: grid; place-items: center; font: 700 17px Sora; }
+.trilha h3 { font-size: 18px; align-self: end; }
+.trilha p { color: var(--muted); font-size: 15.5px; }
+.fundador { border-radius: 24px; padding: clamp(26px, 3.6vw, 40px); background: linear-gradient(150deg, #fff7e6, #fff 55%); border: 1px solid #f6dca6; display: flex; flex-direction: column; gap: 16px; position: relative; overflow: hidden; }
+.fundador .selo { align-self: flex-start; font: 700 14px Inter; color: #3b2500; background: var(--amber); border-radius: 99px; padding: 7px 14px; }
+.fundador h3 { font-size: clamp(24px, 2.6vw, 30px); letter-spacing: -.02em; line-height: 1.15; }
+.fundador p { color: var(--muted); }
+.vagas { display: flex; gap: 8px; }
+.vagas span { flex: 1; height: 10px; border-radius: 10px; background: var(--amber); }
+.fundador small { color: var(--amber-ink); font-weight: 600; font-size: 14px; }
+.fundador .btn { margin-top: auto; align-self: flex-start; }
+
+/* Dúvidas */
+.faq { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 40px 72px; align-items: start; }
+.faq-lista { display: grid; gap: 12px; }
+details { background: #fff; border: 1px solid var(--line); border-radius: 16px; transition: border-color .2s, box-shadow .2s; }
+details[open] { border-color: #cfcdf6; box-shadow: 0 14px 34px #2a228010; }
+summary { list-style: none; cursor: pointer; padding: 20px 22px; font: 600 17px Inter; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+summary::-webkit-details-marker { display: none; }
+summary .ico { color: var(--indigo); transition: transform .2s; }
+details[open] summary .ico { transform: rotate(45deg); }
+details p { padding: 0 22px 22px; color: var(--muted); font-size: 16px; }
+details a { color: var(--indigo); font-weight: 600; }
+
+/* Chamada final e rodapé */
+.final { padding-top: 0; }
+.final .caixa { border-radius: 32px; padding: clamp(36px, 6vw, 72px); background: radial-gradient(600px 400px at 100% 0%, #7a73ff 0%, transparent 60%), radial-gradient(500px 340px at 0% 100%, #f5a52455 0%, transparent 60%), linear-gradient(140deg, var(--indigo), var(--deep-2)); color: #fff; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; align-items: center; position: relative; overflow: hidden; }
+.final h2 { color: #fff; }
+.final p { color: #dedcff; margin-top: 14px; font-size: 18px; }
+.final .acoes { justify-content: flex-end; }
+.final .btn-p { background: #fff; color: var(--deep); box-shadow: 0 10px 30px #0b082e40; }
+.final .btn-p:hover { background: #f0efff; }
+.final .btn-s { background: #ffffff1a; border-color: #ffffff40; color: #fff; }
+.final .btn-s:hover { background: #ffffff2a; }
+footer { border-top: 1px solid var(--line); padding-block: 40px calc(40px + env(safe-area-inset-bottom, 0px)); padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px)); padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px)); }
+footer .wrap { display: grid; grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, .6fr)); gap: 32px; }
+footer p { color: var(--muted); font-size: 15px; margin-top: 12px; max-width: 380px; }
+footer h4 { font: 600 14px Inter; color: var(--ink); margin: 6px 0 12px; }
+footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+footer ul a { text-decoration: none; color: var(--muted); font-size: 15px; }
+footer ul a:hover { color: var(--indigo); }
+.copy { max-width: 1240px; margin: 32px auto 0; padding-top: 22px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: #8a8fa8; font-size: 13.5px; }
+
+/* Responsivo */
+@media (max-width: 1060px) {
+  .menu { display: none; }
+  .topo .btn { margin-left: auto; }
+  .grade-rec { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grade-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .n1 { right: 0; }
+  .grade-rec .rec:last-child { grid-column: span 2; }
+}
+@media (max-width: 900px) {
+  .hero-top, .sec-head, .fluxo, .maq, .rel, .faq, .impl, .final .caixa, .calc { grid-template-columns: minmax(0, 1fr); }
+  .sec-head { margin-bottom: 36px; }
+  .publico .wrap { grid-template-columns: minmax(0, 1fr); }
+  .publico ul { justify-content: flex-start; }
+  .rec.ia { grid-column: span 2; }
+  .final .acoes { justify-content: flex-start; }
+  .vitrine-cel { max-width: 300px; }
+  .rel .papel { order: -1; }
+  footer .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  footer .wrap > div:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .topo .wrap { height: 64px; }
+  .topo .btn span { display: none; }
+  .topo .btn { width: 44px; padding: 0; }
+  .palco { padding: 0; height: 440px; display: flex; justify-content: center; overflow: hidden; margin-top: 36px; }
+  .palco .pc { display: none; }
+  .palco .cel { position: relative; left: auto; bottom: auto; width: 250px; align-self: flex-start; }
+  .pc .barra { height: 24px; padding: 0 10px; gap: 5px; } .pc .barra i { width: 7px; height: 7px; } .pc .barra b { display: none; }
+  .nota { font-size: 12.5px; padding: 8px 12px 8px 8px; gap: 9px; border-radius: 12px; }
+  .nota b { font-size: 13px; } .nota .bola { width: 30px; height: 30px; border-radius: 9px; }
+  .n1 { top: 120px; right: 0; } .n3 { display: flex; left: 0; top: 260px; } .n2 { display: none; }
+  .compara .linha { grid-template-columns: minmax(0, 1fr); }
+  .compara .cab { display: none; }
+  .compara .c { padding: 14px 18px; }
+  .compara .c:last-child { border-left: 0; padding-top: 0; }
+  .compara .c:first-child { background: #fff; text-decoration: line-through; text-decoration-color: #d9777b80; }
+  .grade-rec, .grade-4 { grid-template-columns: minmax(0, 1fr); }
+  .grade-rec .rec:last-child { grid-column: auto; }
+  .rec.ia { grid-column: auto; grid-template-columns: minmax(0, 1fr); }
+  .passo { padding: 14px; grid-template-columns: 44px minmax(0, 1fr); }
+  .passo .num { width: 44px; height: 44px; border-radius: 13px; }
+  .pino { font-size: 12px; } .p2 { left: 2%; }
+  .acoes .btn { flex: 1 1 100%; }
+  .origem { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol><symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></symbol><symbol id="i-bell-ring" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/><path d="M22 8c0-2.3-.8-4.3-2-6"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-chart-column" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></symbol><symbol id="i-smartphone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol><symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol><symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></symbol><symbol id="i-badge-check" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol><symbol id="i-calendar-range" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M3 10h18"/><path d="M8 2v4"/><path d="M17 14h-6"/><path d="M13 18H7"/><path d="M7 14h.01"/><path d="M17 18h.01"/></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/></symbol><symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol><symbol id="i-clipboard-check" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol><symbol id="i-message-circle" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol><symbol id="i-circle-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol></svg>
+
+<header class="topo" id="topo">
+  <div class="wrap">
+    <a class="logo" href="#inicio" aria-label="Zentro Projects, início"><img src="assets/zentro-mark.svg" alt="" width="36" height="36"><div>Zentro <span>Projects</span></div></a>
+    <nav class="menu" aria-label="Seções">
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#calculadora">Calculadora</a>
+      <a href="#recursos">Recursos</a>
+      <a href="#maquinas">Máquinas</a>
+      <a href="#duvidas">Dúvidas</a>
+    </nav>
+    <a class="btn btn-p js-whats" href="#contato" aria-label="Agendar demonstração"><svg class="ico"><use href="#i-message-circle"/></svg><span>Agendar demonstração</span></a>
+  </div>
+</header>
+
+<main id="inicio">
+<section class="band hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <div class="tag"><i></i>Para integradoras, automação e serviço técnico</div>
+        <h1>Hora trabalhada em campo é <b>hora cobrada.</b></h1>
+      </div>
+      <div>
+        <p class="lead">O Zentro Projects organiza horas, deslocamentos, gastos, aprovação do cliente e faturas de cada projeto, do celular do técnico ao relatório que chega no cliente.</p>
+        <div class="acoes">
+          <a class="btn btn-p js-whats" href="#contato"><svg class="ico"><use href="#i-message-circle"/></svg>Agendar demonstração</a>
+          <a class="btn btn-s js-manual" href="#" target="_blank" rel="noopener"><svg class="ico"><use href="#i-file-text"/></svg>Ver o manual</a>
+        </div>
+      </div>
+    </div>
+    <div class="provas">
+      <span><svg class="ico"><use href="#i-check"/></svg>Celular e computador</span>
+      <span><svg class="ico"><use href="#i-check"/></svg>Funciona sem internet</span>
+      <span><svg class="ico"><use href="#i-check"/></svg>Implantação com acompanhamento</span>
+    </div>
+
+    <div class="palco" aria-label="Telas do Zentro Projects">
+      <div class="pc"><div class="barra"><i></i><i></i><i></i><b>zentro projects</b></div><img src="assets/img/resumo-servico.webp" alt="Painel de um projeto com receita, gastos, lucro, horas e gráficos" width="1600" height="1012"></div>
+      <div class="cel"><img src="assets/img/jornada-rapida.webp" alt="Cronômetro de jornada no celular do técnico" width="640" height="1421"></div>
+      <div class="nota n1"><span class="bola"><svg class="ico"><use href="#i-badge-check"/></svg></span><span><b>Cliente aprovou as horas</b>Marcos Lima · pelo link</span></div>
+      <div class="nota n2"><span class="bola"><svg class="ico"><use href="#i-bell-ring"/></svg></span><span><b>Fatura vence em 5 dias</b>Alerta às 7h no celular</span></div>
+      <div class="nota n3"><span class="bola"><svg class="ico"><use href="#i-route"/></svg></span><span><b>KM ida 30 · volta 30</b>Pedágio R$ 14,00</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="publico" aria-label="Para quem é">
+  <div class="wrap">
+    <p>Feito para quem vende hora técnica e constrói máquinas</p>
+    <ul>
+      <li><svg class="ico"><use href="#i-wrench"/></svg>Integradoras de automação</li>
+      <li><svg class="ico"><use href="#i-package"/></svg>Máquinas especiais</li>
+      <li><svg class="ico"><use href="#i-gauge"/></svg>Manutenção industrial</li>
+      <li><svg class="ico"><use href="#i-route"/></svg>Serviço técnico em campo</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="problema">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>O dinheiro se perde entre o campo e a cobrança</h2>
+      <p class="lead">Ninguém esquece de trabalhar. Esquece de anotar, de cobrar o deslocamento, de mandar o relatório e de olhar o vencimento da fatura.</p>
+    </div>
+    <div class="compara" role="table" aria-label="Sem e com o Zentro">
+      <div class="linha cab" role="row"><div role="columnheader"><svg class="ico"><use href="#i-circle-x"/></svg>Sem o Zentro</div><div role="columnheader"><svg class="ico"><use href="#i-badge-check"/></svg>Com o Zentro</div></div>
+      <div class="linha" role="row"><div class="c" role="cell"><svg class="ico"><use href="#i-x"/></svg>Horas anotadas no papel, no WhatsApp ou de cabeça</div><div class="c" role="cell"><svg class="ico"><use href="#i-check"/></svg><span><b>Jornada lançada no celular</b>, com cronômetro desde a chegada ao cliente</span></div></div>
+      <div class="linha" role="row"><div class="c" role="cell"><svg class="ico"><use href="#i-x"/></svg>KM e pedágio esquecidos no fim do mês</div><div class="c" role="cell"><svg class="ico"><use href="#i-check"/></svg><span><b>KM ida, KM volta e pedágio</b> no mesmo lançamento, direto no relatório</span></div></div>
+      <div class="linha" role="row"><div class="c" role="cell"><svg class="ico"><use href="#i-x"/></svg>Relatório montado em planilha, um por um</div><div class="c" role="cell"><svg class="ico"><use href="#i-check"/></svg><span><b>Relatório em PDF em um toque</b>, pronto para mandar</span></div></div>
+      <div class="linha" role="row"><div class="c" role="cell"><svg class="ico"><use href="#i-x"/></svg>Cliente contesta as horas depois da fatura</div><div class="c" role="cell"><svg class="ico"><use href="#i-check"/></svg><span><b>Cliente aprova pelo link</b> antes de faturar, com nome, data e hora</span></div></div>
+      <div class="linha" role="row"><div class="c" role="cell"><svg class="ico"><use href="#i-x"/></svg>Fatura vencida sem ninguém perceber</div><div class="c" role="cell"><svg class="ico"><use href="#i-check"/></svg><span><b>Alerta no celular às 7h</b> com o que vence e o que está atrasado</span></div></div>
+      <div class="linha" role="row"><div class="c" role="cell"><svg class="ico"><use href="#i-x"/></svg>Lucro do projeto descoberto só no fechamento</div><div class="c" role="cell"><svg class="ico"><use href="#i-check"/></svg><span><b>Receita, gastos e lucro</b> de cada projeto, atualizados a cada lançamento</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band como" id="como-funciona">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="tag"><i></i>Como funciona</div><h2>Do apontamento à fatura, em cinco passos</h2></div>
+      <p class="lead">O técnico usa o celular no campo. O escritório acompanha no computador. O cliente só recebe um link.</p>
+    </div>
+    <div class="fluxo">
+      <div class="passos" role="tablist" aria-label="Passos" id="passos"></div>
+      <div class="vitrine-cel">
+        <div class="cel"><div class="tela" id="tela"></div></div>
+        <p class="legenda" id="legenda" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="calculadora">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="tag"><i></i>Calculadora</div><h2>Quanto sua empresa deixa de cobrar por mês?</h2></div>
+      <p class="lead">Ajuste com os números da sua equipe. Uma hora e meia esquecida por semana parece pouco, até virar conta.</p>
+    </div>
+    <div class="calc">
+      <form id="calc" onsubmit="return false">
+        <div class="campo"><label for="tec">Técnicos em campo <output for="tec" id="o-tec"></output></label><input id="tec" type="range" min="1" max="30" step="1" value="4"></div>
+        <div class="campo"><label for="hora">Valor da hora técnica <output for="hora" id="o-hora"></output></label><input id="hora" type="range" min="60" max="400" step="10" value="160"></div>
+        <div class="campo"><label for="esq">Horas não lançadas, por técnico, por semana <output for="esq" id="o-esq"></output></label><input id="esq" type="range" min="0" max="8" step="0.5" value="1.5"><small>Aquela hora extra de ajuste, a espera no cliente, o atendimento por telefone.</small></div>
+        <div class="campo"><label for="desl">Deslocamento não cobrado, por técnico, por semana <output for="desl" id="o-desl"></output></label><input id="desl" type="range" min="0" max="400" step="10" value="40"><small>KM e pedágio que ficaram fora do relatório.</small></div>
+      </form>
+      <div class="resultado" aria-live="polite">
+        <div class="rot">Deixa de ser cobrado por mês</div>
+        <div class="valor" id="r-mes">R$ 0</div>
+        <div class="ano" id="r-ano"></div>
+        <a class="btn js-whats" href="#contato"><svg class="ico"><use href="#i-message-circle"/></svg>Quero recuperar esse valor</a>
+        <div class="conta" id="r-conta"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band como" id="recursos">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="tag"><i></i>Recursos</div><h2>Tudo o que um projeto técnico precisa, sem planilha paralela</h2></div>
+      <p class="lead">Serviço por hora ou máquina por valor fechado: cada projeto tem horas, gastos, faturas, anexos e histórico no mesmo lugar.</p>
+    </div>
+    <div class="grade-rec">
+      <article class="rec ia">
+        <div>
+          <span class="bola"><svg class="ico"><use href="#i-sparkles"/></svg></span>
+          <h3>Inteligência artificial onde ela poupa tempo</h3>
+          <p style="margin-top:10px">Nada de chat para conversar. A IA trabalha nos bastidores, nas tarefas que ninguém gosta de fazer.</p>
+        </div>
+        <ul>
+          <li><svg class="ico"><use href="#i-camera"/></svg><span><b>Foto da nota fiscal</b>: a IA lê e preenche categoria, valor, data e cidade.</span></li>
+          <li><svg class="ico"><use href="#i-file-text"/></svg><span><b>Descrição da jornada</b>: escreva do seu jeito, a ortografia é corrigida ao salvar.</span></li>
+          <li><svg class="ico"><use href="#i-clipboard-check"/></svg><span><b>Relatório de encerramento</b>: a IA lê todas as jornadas e aponta pendências e dificuldades.</span></li>
+        </ul>
+      </article>
+      <article class="rec"><span class="bola"><svg class="ico"><use href="#i-wifi-off"/></svg></span><h3>Funciona sem internet</h3><p>Sem sinal no chão de fábrica? O lançamento fica guardado no aparelho e sobe sozinho quando a conexão volta.</p></article>
+      <article class="rec"><span class="bola"><svg class="ico"><use href="#i-gauge"/></svg></span><h3>Contrato de horas</h3><p>Horas usadas contra horas vendidas. Aviso em 80% e em 100%, antes de trabalhar de graça.</p></article>
+      <article class="rec"><span class="bola"><svg class="ico"><use href="#i-bell-ring"/></svg></span><h3>Alertas às 7h</h3><p>Um resumo no celular com faturas vencendo, contratos no limite e etapas atrasadas. Se não há nada, não chega nada.</p></article>
+      <article class="rec"><span class="bola"><svg class="ico"><use href="#i-receipt"/></svg></span><h3>Faturas e recebimentos</h3><p>Número da nota, emissão, vencimento e pagamento. O valor a receber de cada projeto, sempre atualizado.</p></article>
+      <article class="rec"><span class="bola"><svg class="ico"><use href="#i-history"/></svg></span><h3>Histórico de alterações</h3><p>Quem mudou o quê, quando, e como era antes. Em horas, gastos e faturas.</p></article>
+      <article class="rec"><span class="bola"><svg class="ico"><use href="#i-paperclip"/></svg></span><h3>Anexos do projeto</h3><p>Pedido de compra, desenhos, fotos e atas junto do projeto, não perdidos no e-mail.</p></article>
+      <article class="rec"><span class="bola"><svg class="ico"><use href="#i-chart-column"/></svg></span><h3>Relatórios gerenciais</h3><p>Receita, gasto, lucro e horas por período. Onde está indo o dinheiro, por categoria.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="band maquinas" id="maquinas">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="tag"><i></i>Construção de máquinas</div><h2>Da primeira etapa ao FAT/SAT, num cronograma só</h2></div>
+      <p class="lead">Para quem projeta e monta máquinas especiais: planejado contra realizado em prazo, horas e custo.</p>
+    </div>
+    <div class="maq">
+      <div class="pc"><div class="barra"><i></i><i></i><i></i><b>construção · célula de solda</b></div><img src="assets/img/construcao.webp" alt="Cronograma visual com as etapas de construção de uma máquina" loading="lazy" width="1600" height="1012"></div>
+      <ul>
+        <li><span class="bola"><svg class="ico"><use href="#i-calendar-range"/></svg></span><h3>Etapas com previsto e real</h3><p>Cronograma visual, horas orçadas por etapa e equipe responsável.</p></li>
+        <li><span class="bola"><svg class="ico"><use href="#i-package"/></svg></span><h3>Lista de peças com custo</h3><p>Custo previsto contra realizado e a margem que sobra.</p></li>
+        <li><span class="bola"><svg class="ico"><use href="#i-truck"/></svg></span><h3>Encomendas por fornecedor</h3><p>Pedido, prazo e entrega. Aviso quando algo atrasa.</p></li>
+        <li><span class="bola"><svg class="ico"><use href="#i-clipboard-check"/></svg></span><h3>Checklist FAT e SAT</h3><p>Itens de teste com resultado e ata pronta para o cliente assinar.</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="relatorio">
+  <div class="wrap rel">
+    <div>
+      <div class="tag"><i></i>Para o seu cliente</div>
+      <h2>Um relatório que o cliente entende e aprova</h2>
+      <p class="lead" style="margin-top:18px">Profissional, em A4 paisagem. Sai do sistema pronto para mandar, sem copiar nada para planilha.</p>
+      <ul class="lista-ok">
+        <li><i>1</i><span><b>Dia a dia detalhado</b>: data, início, fim, almoço, horas e o que foi feito.</span></li>
+        <li><i>2</i><span><b>Deslocamento separado</b>: KM ida, KM volta e pedágio em colunas próprias.</span></li>
+        <li><i>3</i><span><b>Aprovação registrada</b>: quem aprovou e quando, impresso no rodapé.</span></li>
+      </ul>
+    </div>
+    <div class="papel">
+      <img src="assets/img/relatorio-pdf.webp" alt="Relatório de horas em PDF com jornadas, KM e pedágio" loading="lazy" width="1600" height="1131">
+      <span class="pino p1"><i>1</i>Jornadas do período</span>
+      <span class="pino p2"><i>2</i>KM e pedágio</span>
+      <span class="pino p3"><i>3</i>Aprovado pelo cliente</span>
+    </div>
+  </div>
+</section>
+
+<section class="band conf" id="confianca">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="tag"><i></i>Seus dados</div><h2>Os dados da sua empresa são só da sua empresa</h2></div>
+      <p class="lead">Cliente, valor da hora e margem são informação estratégica. O Zentro trata assim.</p>
+    </div>
+    <div class="grade-4">
+      <article class="rec"><span class="bola"><svg class="ico"><use href="#i-lock"/></svg></span><h3>Base separada</h3><p>Cada empresa tem o seu próprio banco de dados, sem mistura com outras.</p></article>
+      <article class="rec"><span class="bola"><svg class="ico"><use href="#i-file-text"/></svg></span><h3>Confidencialidade</h3><p>Termo de confidencialidade assinado na implantação.</p></article>
+      <article class="rec"><span class="bola"><svg class="ico"><use href="#i-download"/></svg></span><h3>Backup na sua mão</h3><p>Baixe a cópia de segurança de qualquer projeto quando quiser.</p></article>
+      <article class="rec"><span class="bola"><svg class="ico"><use href="#i-shield-check"/></svg></span><h3>Acesso protegido</h3><p>Entrada com e-mail e senha e conexão criptografada do celular ao servidor.</p></article>
+    </div>
+    <div class="origem">
+      <img src="assets/zentro-mark.svg" alt="" width="56" height="56">
+      <p><b>Nasceu dentro de uma integradora de robótica.</b> O Zentro foi criado e é usado todos os dias pela Zênite Robótica para gerir os próprios projetos. Cada tela resolve um problema que aconteceu de verdade em campo.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="implantacao">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="tag"><i></i>Implantação</div><h2>Você não começa sozinho</h2></div>
+      <p class="lead">Do primeiro cadastro ao primeiro relatório aprovado, com acompanhamento de perto.</p>
+    </div>
+    <div class="impl">
+      <ol class="trilha">
+        <li><span class="n">1</span><h3>Conversa e demonstração</h3><p>Entendemos como sua equipe trabalha hoje e mostramos o sistema com um projeto real.</p></li>
+        <li><span class="n">2</span><h3>Configuração e cadastros</h3><p>Usuários, equipe, fornecedores e os projetos em andamento, junto com você.</p></li>
+        <li><span class="n">3</span><h3>Treinamento da equipe</h3><p>Técnicos no celular, escritório no computador. Com o manual completo de apoio.</p></li>
+        <li><span class="n">4</span><h3>Acompanhamento</h3><p>Ajustes nas primeiras semanas até o primeiro ciclo de relatório, aprovação e fatura.</p></li>
+      </ol>
+      <aside class="fundador">
+        <span class="selo">Clientes fundadores</span>
+        <h3>5 vagas com condição especial para as primeiras empresas</h3>
+        <p>Implantação acompanhada, preço de fundador e participação direta nas próximas funções do sistema.</p>
+        <div class="vagas" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        <small>Vagas limitadas para garantir acompanhamento de perto.</small>
+        <a class="btn btn-p js-whats" href="#contato"><svg class="ico"><use href="#i-message-circle"/></svg>Quero uma vaga</a>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="band como" id="duvidas">
+  <div class="wrap faq">
+    <div>
+      <div class="tag"><i></i>Dúvidas</div>
+      <h2>Perguntas frequentes</h2>
+      <p class="lead" style="margin-top:18px">O manual de operações explica cada tela e cada campo, passo a passo.</p>
+      <a class="btn btn-s js-manual" href="#" target="_blank" rel="noopener" style="margin-top:24px"><svg class="ico"><use href="#i-file-text"/></svg>Abrir o manual (PDF)</a>
+    </div>
+    <div class="faq-lista" id="faq"></div>
+  </div>
+</section>
+
+<section class="band final" id="contato">
+  <div class="wrap">
+    <div class="caixa">
+      <div>
+        <h2>Veja o Zentro funcionando com um projeto seu</h2>
+        <p>Uma conversa de 30 minutos para entender sua operação e mostrar o sistema na prática.</p>
+      </div>
+      <div class="acoes">
+        <a class="btn btn-p js-whats" href="#contato"><svg class="ico"><use href="#i-message-circle"/></svg>Agendar demonstração</a>
+        <a class="btn btn-s js-manual" href="#" target="_blank" rel="noopener"><svg class="ico"><use href="#i-file-text"/></svg>Baixar o manual</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="logo" href="#inicio"><img src="assets/zentro-mark.svg" alt="" width="36" height="36"><div>Zentro <span>Projects</span></div></a>
+      <p>Gestão de projetos para integradoras de automação, robótica e serviço técnico em campo.</p>
+    </div>
+    <div>
+      <h4>Produto</h4>
+      <ul><li><a href="#como-funciona">Como funciona</a></li><li><a href="#recursos">Recursos</a></li><li><a href="#maquinas">Construção de máquinas</a></li><li><a href="#duvidas">Dúvidas</a></li></ul>
+    </div>
+    <div>
+      <h4>Contato</h4>
+      <ul id="contatos"><li><a class="js-manual" href="#" target="_blank" rel="noopener">Manual de operações</a></li><li><a class="js-app" href="#" rel="noopener">Entrar no sistema</a></li></ul>
+    </div>
+  </div>
+  <div class="copy"><span>© 2026 Zentro Projects. Criado pela Zênite Robótica.</span><span>Telas com dados fictícios de demonstração.</span></div>
+</footer>
+
+<script>
+{
+  // ── Contatos: preencha aqui e o site inteiro passa a usar ──────────────
+  const ZENTRO = {
+    whatsapp: '',            // só números, com DDI e DDD. Ex.: 5519999990000
+    email: '',               // ex.: contato@zentroprojects.com.br
+    mensagem: 'Olá! Vi o site do Zentro Projects e quero agendar uma demonstração.',
+    manual: 'https://ionic3-app1.vercel.app/manual/Manual-Zentro-Projects.pdf',
+    app: 'https://ionic3-app1.vercel.app'
+  };
+
+  const PASSOS = [
+    { ico: 'plus', t: 'Cadastre o projeto', d: 'Cliente, valor da hora, horas vendidas e contato. Serviço por hora ou máquina por valor fechado.', img: 'novo-servico', leg: 'Novo projeto de serviço' },
+    { ico: 'timer', t: 'Lance a jornada no campo', d: 'Marque a chegada no cliente. No fim do dia, almoço, KM, pedágio e o que foi feito.', img: 'jornada-rapida', leg: 'Cronômetro de jornada' },
+    { ico: 'camera', t: 'Fotografe as notas', d: 'Combustível, hospedagem, material. A IA lê a nota e preenche o gasto para você.', img: 'lancamentos', leg: 'Gasto lançado pela foto da nota' },
+    { ico: 'badge-check', t: 'O cliente aprova pelo link', d: 'Sem senha, sem cadastro. Ele confere as jornadas no celular e aprova.', img: 'aprovar-cliente', leg: 'O que o cliente vê ao abrir o link' },
+    { ico: 'receipt', t: 'Fature e acompanhe', d: 'Fatura com vencimento, valor a receber e alerta no celular. O lucro do projeto em tempo real.', img: 'faturas', leg: 'Faturas e recebimentos do projeto' }
+  ];
+
+  const FAQ = [
+    ['Precisa instalar alguma coisa?', 'Não. O Zentro abre no navegador do celular e do computador, e pode ser adicionado à tela inicial do celular como um aplicativo.'],
+    ['Funciona onde não tem internet?', 'Sim. Horas e gastos lançados sem conexão ficam guardados no aparelho e sobem sozinhos quando a internet volta. Um aviso mostra o que ainda está pendente.'],
+    ['O cliente precisa criar uma conta para aprovar as horas?', 'Não. Ele recebe um link, confere as jornadas do período e aprova ou pede ajuste. Fica registrado quem respondeu, com data e hora.'],
+    ['Serve para quem constrói máquinas, e não só para serviço?', 'Sim. Projetos de máquina têm valor fixo, etapas com cronograma, lista de peças com custo, encomendas por fornecedor e checklist de FAT e SAT com ata.'],
+    ['Meus dados ficam misturados com os de outras empresas?', 'Não. Cada empresa tem o seu próprio banco de dados, e você pode baixar a cópia de segurança de qualquer projeto quando quiser.'],
+    ['Como é a implantação?', 'Uma conversa para entender sua operação, configuração e cadastros junto com você, treinamento da equipe e acompanhamento até o primeiro ciclo de relatório e fatura.'],
+    ['Quanto custa?', 'Depende do tamanho da equipe e dos módulos. As cinco primeiras empresas têm condição de cliente fundador. Agende uma conversa para receber a proposta.'],
+    ['Existe um manual?', 'Sim. O manual de operações tem 56 páginas, com o passo a passo de cada tela, explicação de cada campo, dúvidas frequentes e glossário.']
+  ];
+
+  const ico = (n) => `<svg class="ico"><use href="#i-${n}"/></svg>`;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // Links de contato
+  const whats = ZENTRO.whatsapp ? `https://wa.me/${ZENTRO.whatsapp}?text=${encodeURIComponent(ZENTRO.mensagem)}` : '';
+  document.querySelectorAll('.js-whats').forEach((a) => { if (whats) { a.href = whats; a.target = '_blank'; a.rel = 'noopener'; } });
+  document.querySelectorAll('.js-manual').forEach((a) => { a.href = ZENTRO.manual; });
+  document.querySelectorAll('.js-app').forEach((a) => { a.href = ZENTRO.app; });
+  const lista = document.getElementById('contatos');
+  if (ZENTRO.whatsapp) {
+    const n = ZENTRO.whatsapp.replace(/^55/, '');
+    const fone = n.length === 11 ? `(${n.slice(0, 2)}) ${n.slice(2, 7)}-${n.slice(7)}` : n;
+    lista.insertAdjacentHTML('afterbegin', `<li><a href="${esc(whats)}" target="_blank" rel="noopener">WhatsApp ${esc(fone)}</a></li>`);
+  }
+  if (ZENTRO.email) lista.insertAdjacentHTML('afterbegin', `<li><a href="mailto:${esc(ZENTRO.email)}">${esc(ZENTRO.email)}</a></li>`);
+
+  // Topo com borda ao rolar
+  const topo = document.getElementById('topo');
+  const marcaTopo = () => topo.classList.toggle('rolou', scrollY > 8);
+  addEventListener('scroll', marcaTopo, { passive: true }); marcaTopo();
+
+  // Como funciona: passos com troca de tela
+  const boxPassos = document.getElementById('passos');
+  const tela = document.getElementById('tela');
+  const legenda = document.getElementById('legenda');
+  boxPassos.innerHTML = PASSOS.map((p, i) => `<button class="passo" role="tab" id="passo-${i}" aria-selected="${i === 0}" aria-controls="tela" tabindex="${i === 0 ? 0 : -1}"><span class="num">${ico(p.ico)}</span><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><span class="barra-t"></span></button>`).join('');
+  tela.innerHTML = PASSOS.map((p, i) => `<img src="assets/img/${p.img}.webp" alt="${esc(p.leg)}" class="${i === 0 ? 'on' : ''}" ${i ? 'loading="lazy"' : ''}>`).join('');
+  const botoes = [...boxPassos.children];
+  const imgs = [...tela.children];
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TEMPO = 6000;
+  boxPassos.style.setProperty('--tempo', TEMPO + 'ms');
+  let atual = 0, timer = null, parado = reduz;
+  const ir = (i, foco) => {
+    atual = (i + PASSOS.length) % PASSOS.length;
+    botoes.forEach((b, j) => { b.setAttribute('aria-selected', j === atual); b.tabIndex = j === atual ? 0 : -1; });
+    imgs.forEach((im, j) => im.classList.toggle('on', j === atual));
+    legenda.textContent = PASSOS[atual].leg;
+    if (foco) botoes[atual].focus();
+    // reinicia a barrinha de progresso
+    const b = botoes[atual].querySelector('.barra-t'); b.replaceWith(b.cloneNode());
+  };
+  const tocar = () => { clearInterval(timer); if (!parado) timer = setInterval(() => ir(atual + 1), TEMPO); };
+  const parar = () => { parado = true; clearInterval(timer); boxPassos.classList.add('pausado'); };
+  if (reduz) boxPassos.classList.add('pausado');
+  botoes.forEach((b, i) => b.addEventListener('click', () => { parar(); ir(i); }));
+  boxPassos.addEventListener('keydown', (e) => {
+    const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (d) { e.preventDefault(); parar(); ir(atual + d, true); }
+  });
+  // só anda sozinho quando a seção está visível
+  new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) tocar(); else clearInterval(timer); }), { threshold: .35 }).observe(boxPassos);
+  ir(0);
+
+  // Calculadora
+  const brl = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+  const num = (v) => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+  const SEMANAS = 4.33;
+  const ids = ['tec', 'hora', 'esq', 'desl'];
+  const el = Object.fromEntries(ids.map((k) => [k, document.getElementById(k)]));
+  const calcular = () => {
+    ids.forEach((k) => { const i = el[k]; i.style.setProperty('--p', ((i.value - i.min) / (i.max - i.min)) * 100 + '%'); });
+    const tec = +el.tec.value, hora = +el.hora.value, esq = +el.esq.value, desl = +el.desl.value;
+    document.getElementById('o-tec').textContent = tec === 1 ? '1 técnico' : `${tec} técnicos`;
+    document.getElementById('o-hora').textContent = brl(hora);
+    document.getElementById('o-esq').textContent = `${num(esq)} h`;
+    document.getElementById('o-desl').textContent = brl(desl);
+    const horas = tec * esq * hora * SEMANAS;
+    const deslMes = tec * desl * SEMANAS;
+    const mes = horas + deslMes;
+    document.getElementById('r-mes').textContent = brl(mes);
+    document.getElementById('r-ano').textContent = `${brl(mes * 12)} por ano`;
+    document.getElementById('r-conta').innerHTML = `<b>Horas:</b> ${tec} × ${num(esq)} h × ${esc(brl(hora))} × 4,33 semanas = ${esc(brl(horas))}<br><b>Deslocamento:</b> ${tec} × ${esc(brl(desl))} × 4,33 semanas = ${esc(brl(deslMes))}<br>Simulação com os valores acima. Ajuste para a sua realidade.`;
+  };
+  ids.forEach((k) => el[k].addEventListener('input', calcular));
+  calcular();
+
+  // Dúvidas
+  document.getElementById('faq').innerHTML = FAQ.map(([p, r], i) => `<details ${i === 0 ? 'open' : ''}><summary>${esc(p)}${ico('plus')}</summary><p>${esc(r)}</p></details>`).join('');
+}
+</script>
+</body>
+</html>

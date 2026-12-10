@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Zentro">
+  <defs>
+    <linearGradient id="zbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5B54F0"/>
+      <stop offset="1" stop-color="#2E1F9E"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="120" fill="url(#zbg)"/>
+  <path d="M148 158H364L148 354H364" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="256" cy="256" r="50" fill="#4436C9"/>
+  <circle cx="256" cy="256" r="32" fill="#FFB020"/>
+</svg>

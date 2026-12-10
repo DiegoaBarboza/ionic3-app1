@@ -11,7 +11,9 @@ import { dirname, join } from 'node:path';
 import { instalar } from '../e2e/mock-supabase.js';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
-const SAIDA = join(AQUI, 'prints');
+// TEMA=claro node manual/capturar.js  → prints no tema claro em manual/prints-claro (usados no marketing).
+const TEMA = process.env.TEMA === 'claro' ? 'light' : 'dark';
+const SAIDA = join(AQUI, TEMA === 'light' ? 'prints-claro' : 'prints');
 const PORTA = 5197;
 const AGORA = new Date('2026-12-09T09:30:00-03:00');
 process.env.VITE_SUPABASE_URL = 'https://mockref.supabase.co';
@@ -191,10 +193,10 @@ const browser = await chromium.launch({ args: ['--lang=pt-BR'], env: { ...proces
 let falhas = 0;
 for (const t of PRINTS) {
   if (filtro && !t.nome.includes(filtro)) continue;
-  const ctx = await browser.newContext({ ...t.tela, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', colorScheme: 'dark' });
+  const ctx = await browser.newContext({ ...t.tela, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', colorScheme: TEMA });
   const page = await ctx.newPage();
   await page.clock.setFixedTime(AGORA);
-  await page.addInitScript(() => localStorage.setItem('zentro-tema', 'dark'));
+  await page.addInitScript((t) => localStorage.setItem('zentro-tema', t), TEMA);
   const store = demo();
   await instalar(page, store, { logado: t.logado !== false });
   try {
