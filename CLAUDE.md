@@ -14,7 +14,8 @@ usado em campo pelo dono da Zênite Robótica. Interface e textos em **portuguê
 - Sempre rodar os dois antes de subir. Ao mudar uma tela, conferir com print no celular e no computador.
 
 ## Regras do negócio que já deram problema
-- Relatório de horas (`src/lib/report.js`): A4 **paisagem**, colunas separadas **KM ida / KM volta / Pedágio**, **sem** caixa de total de reembolso. Usa o logo da **Zênite** de propósito (quem emite é a empresa); o app usa o logo próprio do Zentro (`public/brand/`).
+- Relatório de horas (`src/lib/reportPdf.js`, arquivo PDF gerado no app com jsPDF — **não** usar a impressão do navegador:
+  o Android ignora o `@page landscape` e sai em pé): A4 **paisagem**, colunas separadas **KM ida / KM volta / Pedágio**, **sem** caixa de total de reembolso. Usa o logo da **Zênite** de propósito (quem emite é a empresa); o app usa o logo próprio do Zentro (`public/brand/`).
 - "Repetir última jornada" **não** copia KM nem pedágio.
 - Editar um item precisa levar a tela até o formulário (o usuário já achou que a edição não tinha salvado).
 - Valores em dinheiro: `MoneyInput` aceita "2250" = R$ 2.250 e "22,50" = R$ 22,50. Horas: `formatHoras` ("83,5h").

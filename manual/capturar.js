@@ -5,7 +5,8 @@
 //   node manual/capturar.js horas      só os que têm "horas" no nome
 import { createServer } from 'vite';
 import { chromium, devices } from 'playwright';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { instalar } from '../e2e/mock-supabase.js';
@@ -168,17 +169,18 @@ export const PRINTS = [
   { nome: 'ajuda', tela: CEL, url: '/ajuda', espera: 'Ajuda do Zentro' },
   {
     // O relatório de horas que vai para o cliente (A4 paisagem), com a aprovação.
-    nome: 'relatorio-pdf', tela: { viewport: { width: 1123, height: 794 }, deviceScaleFactor: 1.5 },
-    html: async (carregar, store) => {
-      const { buildHoursReportHtml } = await carregar('/src/lib/report.js');
+    nome: 'relatorio-pdf',
+    // gerado pelo mesmo código do app (arquivo PDF de verdade) e convertido em imagem
+    pdf: async (carregar, store) => {
+      const { montarRelatorioHorasPdf } = await carregar('/src/lib/reportPdf.js');
       const ap = store.aprovacoes.find((a) => a.status === 'aprovado');
-      return buildHoursReportHtml({
+      return montarRelatorioHorasPdf({
         project: store.projects.find((p) => p.id === P1),
         hours: store.hours.filter((h) => h.project_id === P1 && h.date >= ap.periodo_inicio && h.date <= ap.periodo_fim),
         periodStart: ap.periodo_inicio,
         periodEnd: ap.periodo_fim,
         aprovacao: ap
-      });
+      }).output('arraybuffer');
     }
   }
 ];
@@ -193,6 +195,20 @@ const browser = await chromium.launch({ args: ['--lang=pt-BR'], env: { ...proces
 let falhas = 0;
 for (const t of PRINTS) {
   if (filtro && !t.nome.includes(filtro)) continue;
+  if (t.pdf) {
+    // PDF: só a 1ª página, em imagem (precisa do pdftoppm, do pacote poppler-utils)
+    try {
+      const arq = join(SAIDA, t.nome + '.pdf');
+      writeFileSync(arq, Buffer.from(await t.pdf((m) => server.ssrLoadModule(m), demo())));
+      execFileSync('pdftoppm', ['-f', '1', '-l', '1', '-r', '130', '-jpeg', '-jpegopt', 'quality=88', '-singlefile', arq, join(SAIDA, t.nome)]);
+      unlinkSync(arq);
+      console.log('  ✓', t.nome);
+    } catch (err) {
+      falhas++;
+      console.log('  ✗', t.nome, '—', String(err.message).split('\n')[0]);
+    }
+    continue;
+  }
   const ctx = await browser.newContext({ ...t.tela, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', colorScheme: TEMA });
   const page = await ctx.newPage();
   await page.clock.setFixedTime(AGORA);

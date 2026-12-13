@@ -22,7 +22,7 @@ import {
 } from '../lib/calc.js';
 import { correctText } from '../lib/aiText.js';
 import { sumHours } from '../lib/aggregate.js';
-import { buildActivityReportHtml, buildHoursReportHtml } from '../lib/report.js';
+import { buildActivityReportHtml } from '../lib/report.js';
 import { ensureStagesSeeded, stageColor } from '../data/stages.js';
 import StatCard from '../components/StatCard.jsx';
 import MoneyInput from '../components/MoneyInput.jsx';
@@ -62,6 +62,7 @@ export default function Hours() {
   const [stages, setStages] = useState([]);
   const [phase, setPhase] = useState('idle');
   const [exportando, setExportando] = useState(false);
+  const [gerandoPdf, setGerandoPdf] = useState(false);
   const formRef = useRef(null);
   const [preenchido, setPreenchido] = useState(false);
   const [aviso, setAviso] = useState('');
@@ -260,24 +261,25 @@ export default function Hours() {
     }
   }
 
-  function handlePrint() {
-    const filtered = hours.filter((h) => (!printStart || h.date >= printStart) && (!printEnd || h.date <= printEnd));
-    const html = buildHoursReportHtml({
-      project,
-      hours: filtered,
-      periodStart: printStart || null,
-      periodEnd: printEnd || null,
-      aprovacao: aprovacaoValida(aprovacoes, hours, printStart || null, printEnd || null)
-    });
-    const win = window.open('', '_blank');
-    if (!win) {
-      setError('Não foi possível abrir a janela de impressão. Verifique se o navegador está bloqueando pop-ups.');
-      return;
+  async function handlePrint() {
+    setGerandoPdf(true);
+    setError('');
+    try {
+      const filtered = hours.filter((h) => (!printStart || h.date >= printStart) && (!printEnd || h.date <= printEnd));
+      // o gerador de PDF só é carregado quando precisa (fica guardado no aparelho e funciona sem internet)
+      const { entregarRelatorioHorasPdf } = await import('../lib/reportPdf.js');
+      await entregarRelatorioHorasPdf({
+        project,
+        hours: filtered,
+        periodStart: printStart || null,
+        periodEnd: printEnd || null,
+        aprovacao: aprovacaoValida(aprovacoes, hours, printStart || null, printEnd || null)
+      });
+    } catch (err) {
+      setError('Não foi possível gerar o PDF: ' + err.message);
+    } finally {
+      setGerandoPdf(false);
     }
-    win.document.open();
-    win.document.write(html);
-    win.document.close();
-    win.onload = () => win.print();
   }
 
   async function handleExportExcel() {
@@ -583,8 +585,8 @@ export default function Hours() {
         </div>
         <p className="muted" style={{ margin: '-4px 0 12px' }}>Em branco = todas as jornadas.</p>
         <div className="btn-row">
-          <button onClick={handlePrint}>
-            <Printer size={16} /> Relatório de horas (PDF)
+          <button onClick={handlePrint} disabled={gerandoPdf}>
+            <Printer size={16} /> {gerandoPdf ? 'Gerando PDF…' : 'Relatório de horas (PDF)'}
           </button>
           <button onClick={handleExportExcel} disabled={exportando}>
             <FileSpreadsheet size={16} /> {exportando ? 'Gerando planilha…' : 'Excel'}

@@ -481,11 +481,11 @@ export const SECOES = [
     resumo: 'No painel "Relatórios e exportação", no fim da aba Horas, saem os documentos que vão para o cliente e para a contabilidade.',
     passos: [
       'Escolha o período em De e Até (em branco = todas as jornadas).',
-      'Toque em "Relatório de horas (PDF)" e, na janela de impressão, escolha "Salvar como PDF".',
+      'Toque em "Relatório de horas (PDF)". O app gera o arquivo pronto, em A4 deitado: no celular abre o "Compartilhar" (WhatsApp, Drive, e-mail ou salvar em Arquivos); no computador, o PDF é baixado.',
       'Ou toque em "Excel" para baixar a planilha.'
     ],
     campos: [
-      ['Relatório de horas (PDF)', 'A4 deitado, com logo da empresa, data, horários, almoço, horas, KM ida, KM volta, pedágio e descrição. Com aprovação válida, inclui "Aprovado pelo cliente por… em…".'],
+      ['Relatório de horas (PDF)', 'A4 deitado, com logo da empresa, data, horários, almoço, horas, KM ida, KM volta, pedágio e descrição, e "Página x de y" no rodapé. Sai igual no celular e no computador, e funciona sem internet. Com aprovação válida, inclui "Aprovado pelo cliente por… em…".'],
       ['Excel', 'As mesmas jornadas em planilha.'],
       ['Relatório de atividades — serviço', 'Relatório final: escopo, período, descrições do dia a dia e conclusões (pendências, sugestões, dificuldades).']
     ],
@@ -743,7 +743,7 @@ export const DUVIDAS = [
       { p: 'O cliente precisa ter login para aprovar?', r: 'Não. Ele abre o link, confere, digita o nome e aprova ou pede correção. O link é longo e impossível de adivinhar.' },
       { p: 'Corrigi as jornadas depois de mandar o link. O cliente vê a correção?', r: 'Não. O link mostra as jornadas como estavam quando foi criado, e o app avisa que há divergência. Cancele o link antigo e peça uma nova aprovação.' },
       { p: 'O cliente pediu correção. O que faço?', r: 'Leia o comentário na lista de aprovações, corrija as jornadas e gere um novo pedido para o mesmo período.' },
-      { p: 'Como salvo o relatório em PDF?', r: 'Ao tocar em "Relatório de horas (PDF)" abre a janela de impressão. Em impressora, escolha "Salvar como PDF".' }
+      { p: 'Como salvo o relatório em PDF?', r: 'Toque em "Relatório de horas (PDF)": o arquivo já sai pronto. No celular, escolha onde mandar ou salvar (WhatsApp, Drive, Arquivos); no computador ele vai para a pasta de downloads. Para imprimir, abra o PDF e imprima.' }
     ]
   },
   {

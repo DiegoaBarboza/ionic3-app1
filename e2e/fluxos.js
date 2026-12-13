@@ -1,5 +1,6 @@
 // Fluxos testados. Cada teste recebe { page, store, base } — `store` é o
 // "banco" simulado, para conferir o que o app gravou de verdade.
+import { execFileSync } from 'node:child_process';
 import { P1, P2, instalar } from './mock-supabase.js';
 
 function confere(cond, msg) {
@@ -278,9 +279,6 @@ export const testes = [
   {
     nome: 'relatório de horas: KM ida, KM volta, pedágio e selo de aprovação',
     async rodar({ page, store, base, ctx }) {
-      await ctx.addInitScript(() => {
-        window.print = () => {};
-      });
       const snap = store.hours
         .filter((h) => h.project_id === P1 && h.date >= '2026-12-01' && h.date <= '2026-12-05')
         .map(({ id, date, start_time, end_time, lunch, almoco_minutos, hours, description, km_ida, km_volta, pedagio }) => ({
@@ -290,13 +288,17 @@ export const testes = [
       await page.goto(`${base}/project/${P1}/horas`, { waitUntil: 'networkidle' });
       await page.locator('#h-pi').fill('2026-12-01');
       await page.locator('#h-pf').fill('2026-12-05');
-      const [relatorio] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: /Relatório de horas/ }).click()]);
-      await relatorio.waitForLoadState();
-      const html = await relatorio.content();
-      confere(/KM ida/.test(html) && /KM volta/.test(html) && /Pedágio/.test(html), 'colunas de KM/pedágio faltando');
-      confere((await relatorio.locator('tbody tr').count()) === 5, 'relatório não tem as 5 jornadas do período');
-      confere(/Aprovado pelo cliente por <strong>Maria Compras/.test(html), 'selo de aprovação não saiu no relatório');
-      confere(!/Total do reembolso|composição/i.test(html), 'voltou a caixa de total de reembolso');
+      // o app gera o arquivo PDF (antes abria a impressão do navegador, que no Android saía em pé)
+      const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Relatório de horas/ }).click()]);
+      confere(/\.pdf$/.test(download.suggestedFilename()), 'não baixou um PDF: ' + download.suggestedFilename());
+      const arq = await download.path();
+      const info = execFileSync('pdfinfo', [arq]).toString();
+      confere(/Page size:\s+841\.89 x 595\.28/.test(info), 'PDF não está em A4 deitado:\n' + info);
+      const texto = execFileSync('pdftotext', ['-layout', arq, '-']).toString();
+      confere(/KM IDA/i.test(texto) && /KM VOLTA/i.test(texto) && /PEDÁGIO/i.test(texto), 'colunas de KM/pedágio faltando');
+      confere((texto.match(/\d{2}\/12\/2026\s+\d{2}:\d{2}/g) || []).length === 5, 'relatório não tem as 5 jornadas do período:\n' + texto);
+      confere(/Aprovado pelo cliente por Maria Compras/.test(texto), 'selo de aprovação não saiu no relatório');
+      confere(!/reembolso|composição/i.test(texto), 'voltou a caixa de total de reembolso');
     }
   },
   {
