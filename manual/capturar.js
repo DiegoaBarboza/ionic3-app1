@@ -100,7 +100,7 @@ export const PRINTS = [
     acao: async (p) => {
       await p.locator('#h-ini').fill('07:00');
       await p.locator('#h-fim').fill('17:30');
-      await p.locator('#h-desc').fill('Ajuste fino das trajetórias do robô na OP30 e treinamento de dois operadores do turno B.');
+      await p.locator('#h-desc').fill('Ajuste fino das trajetórias do robô na troca de formato e treinamento de dois operadores do turno B.');
       await focar(p, '#h-data', 90);
     }
   },

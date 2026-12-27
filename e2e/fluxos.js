@@ -18,7 +18,7 @@ export const testes = [
     nome: 'início: mostra projetos e saudação',
     async rodar({ page, base }) {
       await page.goto(base + '/', { waitUntil: 'networkidle' });
-      await page.getByText('Linha robótica de montagem de rodas').first().waitFor();
+      await page.getByText('Linha robótica de encaixotamento').first().waitFor();
       confere(await page.locator('.hero-card h1').isVisible(), 'cartão de boas-vindas não apareceu');
     }
   },
@@ -140,7 +140,7 @@ export const testes = [
       store.__offline = true;
       const t0 = Date.now();
       await page.reload({ waitUntil: 'domcontentloaded' });
-      await page.getByText('Linha robótica de montagem de rodas').first().waitFor({ timeout: 5000 });
+      await page.getByText('Linha robótica de encaixotamento').first().waitFor({ timeout: 5000 });
       confere(Date.now() - t0 < 5000, 'demorou para abrir sem internet');
       confere(!(await page.getByText('Carregando…', { exact: true }).isVisible().catch(() => false)), 'ficou em Carregando…');
       await page.locator('.conexao-pill', { hasText: 'Offline' }).waitFor({ timeout: 12000 });

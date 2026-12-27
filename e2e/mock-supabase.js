@@ -8,15 +8,15 @@ export const P3 = '33333333-3333-3333-3333-333333333333';
 
 export function db() {
   const projects = [
-    { id: P1, name: 'Linha robótica de montagem de rodas', client_name: 'Cliente Automotivo', location: 'Itirapina - SP', client_contact: 'Fulano', hourly_rate: 110, total_hours_sold: 320, tipo_projeto: 'servico', status: 'andamento', tipo_controle_horas: 'contratado', almoco_padrao_minutos: 60, created_at: '2026-11-01T10:00:00Z', escopo_solicitado: 'Integração da célula de montagem de rodas, testes e ramp-up.', data_inicio_agendada: '2026-11-04', data_termino_prevista: '2026-12-15' },
+    { id: P1, name: 'Linha robótica de encaixotamento', client_name: 'Embalagens Exemplo', location: 'Campinas - SP', client_contact: 'Fulano', hourly_rate: 110, total_hours_sold: 320, tipo_projeto: 'servico', status: 'andamento', tipo_controle_horas: 'contratado', almoco_padrao_minutos: 60, created_at: '2026-11-01T10:00:00Z', escopo_solicitado: 'Integração da célula de encaixotamento, testes e treinamento dos operadores.', data_inicio_agendada: '2026-11-04', data_termino_prevista: '2026-12-15' },
     { id: P2, name: 'Célula de solda MIG – Linha 3', client_name: 'Metalúrgica Exemplo', location: 'Sorocaba - SP', hourly_rate: 0, total_hours_sold: 0, valor_fixo_projeto: 480000, tipo_projeto: 'maquina', status: 'andamento', created_at: '2026-10-01T10:00:00Z' },
     { id: P3, name: 'Retrofit CLP prensa 400t', client_name: 'Forjaria Modelo', location: 'Jundiaí - SP', hourly_rate: 140, total_hours_sold: 60, tipo_projeto: 'servico', status: 'concluido', created_at: '2026-08-01T10:00:00Z' }
   ];
   const desc = [
-    'Continuação do ramp up, ajustes de câmera na OP10 e OP15 e montagem da estrutura de monitoramento a pedido do cliente.',
-    'Testes em automático nas estações e no transfer de entrada. Dois ciclos completos com peças para validar movimentos.',
-    'Início do ramp up: a OP10 apresentou problema na câmera de inspeção, foi feito bypass para rodar a célula; OP30 com falha na inserção de pneus devido à aplicação de sabão.',
-    'Ajuste mecânico das OP20, OP30, OP40A e OP40B; alinhamento da OP50 dos servos inferior e superior.'
+    'Ajuste das trajetórias do robô de encaixotamento e teste com três formatos de caixa, com o operador do turno.',
+    'Testes em automático com produto na esteira de entrada. Tempo da garra corrigido e ciclo medido.',
+    'Comunicação do CLP com a esteira de saída. Sensor de presença trocado, alarmes da tela revisados e lista de pendências enviada ao cliente.',
+    'Montagem da garra a vácuo, alinhamento da esteira e teste da parada de emergência da célula.'
   ];
   const hours = [];
   const dias = ['2026-12-05', '2026-12-04', '2026-12-03', '2026-12-02', '2026-12-01', '2026-11-30', '2026-11-29', '2026-11-28'];
@@ -26,9 +26,9 @@ export function db() {
   hours.push({ id: 'hm1', project_id: P2, date: '2026-12-03', start_time: '08:00', end_time: '17:00', almoco_minutos: 60, hours: 8, description: 'Montagem do quadro elétrico', km_ida: 0, km_volta: 0, valor_km: 0, pedagio: 0, stage_id: 's1' });
   const entries = [
     { id: 'e1', project_id: P1, type: 'receita', category: 'pagamento', amount: 12000, date: '2026-11-20', description: 'Medição 1' },
-    { id: 'e2', project_id: P1, type: 'gasto', category: 'combustivel', amount: 320.5, date: '2026-12-02', description: 'Abastecimento', city: 'Itirapina', state: 'SP' },
-    { id: 'e3', project_id: P1, type: 'gasto', category: 'alimentacao', amount: 58.9, date: '2026-12-03', description: 'Almoço', city: 'Itirapina', state: 'SP' },
-    { id: 'e4', project_id: P1, type: 'gasto', category: 'hospedagem', amount: 890, date: '2026-12-01', description: 'Hotel semana', city: 'Rio Claro', state: 'SP' },
+    { id: 'e2', project_id: P1, type: 'gasto', category: 'combustivel', amount: 320.5, date: '2026-12-02', description: 'Abastecimento', city: 'Campinas', state: 'SP' },
+    { id: 'e3', project_id: P1, type: 'gasto', category: 'alimentacao', amount: 58.9, date: '2026-12-03', description: 'Almoço', city: 'Campinas', state: 'SP' },
+    { id: 'e4', project_id: P1, type: 'gasto', category: 'hospedagem', amount: 890, date: '2026-12-01', description: 'Hotel semana', city: 'Campinas', state: 'SP' },
     { id: 'e5', project_id: P2, type: 'receita', category: 'pagamento', amount: 144000, date: '2026-10-10', description: 'Sinal 30%' },
     { id: 'e6', project_id: P2, type: 'gasto', category: 'diversos', amount: 87000, date: '2026-11-10', description: 'Robô e controlador' }
   ];

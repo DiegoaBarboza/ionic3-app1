@@ -81,7 +81,7 @@ Pergunta para quem tem equipe em campo:
 
 Quanto de KM e pedágio a sua empresa deixou de cobrar este ano?
 
-Na maioria das empresas, o deslocamento é anotado "depois". E depois vira nunca.
+O deslocamento quase sempre é anotado "depois". E depois vira nunca.
 
 No Zentro, KM ida, KM volta e pedágio são lançados junto com a jornada e saem no relatório do cliente, linha por linha, em colunas próprias.
 
@@ -113,7 +113,7 @@ Quem presta serviço técnico já ouviu essa frase 30 dias depois da fatura.
 
 Resolvi assim: antes de faturar, o cliente recebe um link, confere as jornadas no celular e aprova. Sem senha, sem cadastro. Fica registrado quem aprovou, com data e hora, e isso sai impresso no relatório.
 
-Fatura com horas aprovadas não volta para discussão.
+A conversa sobre as horas acontece antes da fatura, não 30 dias depois.
 
 Comente ZENTRO que eu te mostro como funciona.
 

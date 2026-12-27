@@ -15,7 +15,7 @@ export function demo() {
   const p3 = s.projects.find((p) => p.id === P3);
 
   Object.assign(p1, {
-    client_name: 'Rodas Brasil Autopeças',
+    client_name: 'Embalagens Exemplo',
     hourly_rate: 180,
     client_contact: 'Eng. Marcos Lima · (19) 9 0000-0000',
     data_pedido: '2026-10-28',
@@ -40,7 +40,7 @@ export function demo() {
     s.hours.push({ id: 'h3-' + i, project_id: P3, date: d, start_time: '08:00', end_time: '18:00', almoco_minutos: 60, hours: 9, description: 'Migração do programa do CLP e testes de segurança.', km_ida: 45, km_volta: 45, valor_km: 1.6, pedagio: 9.8 })
   );
   s.entries.push(
-    { id: 'e7', project_id: P1, type: 'gasto', category: 'pedagio', amount: 28, date: '2026-12-04', description: 'Pedágios da semana', city: 'Limeira', state: 'SP' },
+    { id: 'e7', project_id: P1, type: 'gasto', category: 'pedagio', amount: 28, date: '2026-12-04', description: 'Pedágios da semana', city: 'Jundiaí', state: 'SP' },
     { id: 'e8', project_id: P1, type: 'receita', category: 'adiantamento', amount: 3000, date: '2026-11-05', description: 'Adiantamento para despesas' },
     { id: 'e9', project_id: P3, type: 'receita', category: 'pagamento', amount: 6300, date: '2026-09-20', description: 'Pagamento final' },
     { id: 'e10', project_id: P2, type: 'gasto', category: 'diversos', amount: 23500, date: '2026-11-25', description: 'Usinagem da base e gabaritos' }

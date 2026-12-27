@@ -236,8 +236,8 @@ function capitulo(s, n) {
   if (s.id === 'alertas') {
     corpo += `<div class="notificacao"><div class="app">${marca()} Zentro Projects <em>07:00</em></div>
       <strong>Zentro Projects — 3 pendência(s)</strong>
-      <p>❗ Linha robótica de montagem de rodas: Marcos Lima pediu correção nas horas (2026-12-01 a 2026-12-05) — "Dia 04 foram 10h, não 11h."<br>
-      💸 Linha robótica de montagem de rodas: fatura "Medição 2 – novembro" (NF 1234) de R$ 18.000,00 vencida em 2026-12-01<br>
+      <p>❗ Linha robótica de encaixotamento: Marcos Lima pediu correção nas horas (2026-12-01 a 2026-12-05) — "Dia 04 foram 10h, não 11h."<br>
+      💸 Linha robótica de encaixotamento: fatura "Medição 2 – novembro" (NF 1234) de R$ 18.000,00 vencida em 2026-12-01<br>
       📦 Célula de solda MIG – Linha 3: encomenda "Base usinada e gabaritos de fixação" atrasada (prazo 2026-12-02)</p></div>
       <figcaption style="margin-bottom:4mm"><b>Figura ${++figura}</b> — Exemplo de alerta diário (texto real enviado pelo Zentro).</figcaption>`;
   }

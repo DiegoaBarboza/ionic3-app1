@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { linhasRelatorioHoras, montarRelatorioHorasPdf } from '../lib/reportPdf.js';
 
-const project = { name: 'Linha de rodas', client_name: 'Cliente X', location: 'Itirapina - SP', client_contact: 'Tiago', hourly_rate: 110 };
+const project = { name: 'Linha de encaixotamento', client_name: 'Cliente X', location: 'Campinas - SP', client_contact: 'Fulano', hourly_rate: 110 };
 const jornada = (d, extra = {}) => ({ date: d, start_time: '07:00', end_time: '17:00', almoco_minutos: 60, hours: 9, description: 'Ajustes', ...extra });
 
 describe('relatório de horas em PDF', () => {

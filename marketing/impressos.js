@@ -187,7 +187,7 @@ const FORA = `<div class="fl">
     <div class="fundador" style="margin-top:auto">
       <span class="selo">Clientes fundadores</span>
       <h3>5 vagas com condição especial</h3>
-      <p>Implantação acompanhada, preço de fundador e participação nas próximas funções.</p>
+      <p>Implantação acompanhada, condição de fundador e participação nas próximas funções.</p>
       <div class="vagas"><span></span><span></span><span></span><span></span><span></span></div>
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6mm;font-size:6.8pt;color:var(--muted)">
@@ -442,12 +442,12 @@ const CATALOGO = [
     <h2>Você não começa sozinho</h2>
     <div style="display:grid;grid-template-columns:1fr 70mm;gap:8mm;margin-top:6mm">
       <ol class="trilha">
-        <li><span class="n">1</span><h3>Conversa e demonstração</h3><p>Entendemos como sua equipe trabalha hoje e mostramos o sistema com um projeto real.</p></li>
+        <li><span class="n">1</span><h3>Conversa e demonstração</h3><p>Entendemos como sua equipe trabalha hoje e mostramos o sistema funcionando, com dados de exemplo.</p></li>
         <li><span class="n">2</span><h3>Configuração e cadastros</h3><p>Usuários, equipe, fornecedores e projetos em andamento, junto com você.</p></li>
         <li><span class="n">3</span><h3>Treinamento da equipe</h3><p>Técnicos no celular, escritório no computador, com o manual completo.</p></li>
         <li><span class="n">4</span><h3>Acompanhamento</h3><p>Ajustes nas primeiras semanas, até o primeiro relatório aprovado e faturado.</p></li>
       </ol>
-      <div class="fundador" style="align-self:start"><span class="selo">Clientes fundadores</span><h3>5 vagas com condição especial</h3><p>Implantação acompanhada, preço de fundador e participação direta nas próximas funções do sistema.</p><div class="vagas"><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="fundador" style="align-self:start"><span class="selo">Clientes fundadores</span><h3>5 vagas com condição especial</h3><p>Implantação acompanhada, condição de fundador e participação direta nas próximas funções do sistema.</p><div class="vagas"><span></span><span></span><span></span><span></span><span></span></div></div>
     </div>
     <h3 style="font-size:13pt;margin:11mm 0 4mm">Os dados da sua empresa são só da sua empresa</h3>
     <div class="cols" style="grid-template-columns:repeat(4,1fr);gap:3.4mm">
