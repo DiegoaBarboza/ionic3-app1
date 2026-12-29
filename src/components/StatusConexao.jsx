@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AlertTriangle, Check, Clock, Lock, RefreshCw, WifiOff } from 'lucide-react';
 import { EVENTO_CONEXAO, EVENTO_FILA, estaOffline, lerFila, pedirArmazenamentoPersistente, resumoFila, sincronizar } from '../lib/offline.js';
 
 const INTERVALO_MS = 30000;
@@ -81,37 +82,45 @@ export default function StatusConexao() {
   const { aguardando, comErro, maisAntigoHoras, atrasado } = resumoFila(fila);
 
   let texto = null;
+  let Icone = Clock;
   let cor = 'var(--accent)';
   if (!online) {
+    Icone = WifiOff;
     cor = '#3f4259';
     texto = aguardando
-      ? `📴 Sem internet — ${plural(aguardando, 'lançamento guardado', 'lançamentos guardados')} no aparelho, envio automático quando o sinal voltar`
-      : '📴 Sem internet — dá pra lançar horas e gastos; eles são enviados quando o sinal voltar';
+      ? `Sem internet — ${plural(aguardando, 'lançamento guardado', 'lançamentos guardados')} no aparelho, envio automático quando o sinal voltar`
+      : 'Sem internet — dá pra lançar horas e gastos; eles são enviados quando o sinal voltar';
   } else if (semSessao && aguardando) {
+    Icone = Lock;
     cor = 'var(--negative)';
-    texto = `🔒 Seu login expirou — entre de novo para enviar ${plural(aguardando, 'lançamento guardado', 'lançamentos guardados')}`;
+    texto = `Seu login expirou — entre de novo para enviar ${plural(aguardando, 'lançamento guardado', 'lançamentos guardados')}`;
   } else if (enviando && aguardando) {
-    texto = `🔄 Enviando ${plural(aguardando, 'lançamento', 'lançamentos')} guardados…`;
+    Icone = RefreshCw;
+    texto = `Enviando ${plural(aguardando, 'lançamento', 'lançamentos')} guardados…`;
   } else if (aguardando) {
-    texto = `⏳ ${plural(aguardando, 'lançamento aguardando', 'lançamentos aguardando')} envio`;
+    texto = `${plural(aguardando, 'lançamento aguardando', 'lançamentos aguardando')} envio`;
   } else if (ultimoEnvio) {
+    Icone = Check;
     cor = 'var(--positive)';
-    texto = `✓ ${plural(ultimoEnvio, 'lançamento enviado', 'lançamentos enviados')}`;
+    texto = `${plural(ultimoEnvio, 'lançamento enviado', 'lançamentos enviados')}`;
   }
   if (atrasado && aguardando) {
+    Icone = AlertTriangle;
     cor = 'var(--negative)';
     texto =
-      `⚠️ ${plural(aguardando, 'lançamento está', 'lançamentos estão')} só neste aparelho há ${tempo(maisAntigoHoras)}. ` +
+      `${plural(aguardando, 'lançamento está', 'lançamentos estão')} só neste aparelho há ${tempo(maisAntigoHoras)}. ` +
       'Não apague o app nem limpe os dados do navegador até enviar.';
   }
   if (comErro) {
+    Icone = AlertTriangle;
     cor = 'var(--negative)';
-    texto = `${texto ? texto + ' · ' : ''}⚠️ ${comErro} não ${comErro > 1 ? 'puderam' : 'pôde'} ser enviado${comErro > 1 ? 's' : ''} — veja na lista e descarte ou relance`;
+    texto = `${texto ? texto + ' · ' : ''}${comErro} não ${comErro > 1 ? 'puderam' : 'pôde'} ser enviado${comErro > 1 ? 's' : ''} — veja na lista e descarte ou relance`;
   }
   if (!texto) return null;
 
   return (
     <div role="status" className="status-conexao" style={{ background: cor }}>
+      <Icone size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
       <span style={{ flex: 1 }}>{texto}</span>
       {online && aguardando > 0 && !enviando && !semSessao && (
         <button

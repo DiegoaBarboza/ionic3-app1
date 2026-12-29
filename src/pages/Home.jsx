@@ -44,17 +44,19 @@ function semAcento(t) {
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
 /** Visão geral do negócio: soma de todos os projetos (a receber, atrasos, mês atual x anterior). */
-function VisaoGeral({ resumo: r }) {
+function VisaoGeral({ resumo: r, intro = null }) {
   const mes = MESES[new Date().getMonth()];
   return (
-    <div className="grid cols-4" style={{ marginBottom: 8 }}>
+    <div className="grid cols-4 inicio-grade">
       <StatCard
+        destaque
         label="A receber"
         icon={Wallet}
         color="#8b87ff"
         value={formatMoney(r.aReceber)}
         hint={r.projetosComSaldo ? `em ${r.projetosComSaldo} projeto${r.projetosComSaldo > 1 ? 's' : ''}` : 'tudo recebido'}
       />
+      {intro}
       <StatCard
         label="Faturas atrasadas"
         icon={AlertTriangle}
@@ -311,8 +313,16 @@ export default function Home() {
     }
   }
 
+  const saudacaoCard = (
+    <div className="panel hero-card">
+      <div className="hero-kicker">{new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })}</div>
+      <h1>{saudacao()}!</h1>
+      <p>{fraseDoDia(resumo, contagem.andamento, contratosNoLimite)}</p>
+    </div>
+  );
+
   return (
-    <div className="home">
+    <div className="home inicio">
       <header className="home-header">
         <Logo height={32} />
         <div className="topbar-right">
@@ -358,11 +368,9 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="panel hero-card">
-        <div className="hero-kicker">{new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })}</div>
-        <h1>{saudacao()}!</h1>
-        <p>{fraseDoDia(resumo, contagem.andamento, contratosNoLimite)}</p>
-      </div>
+      <section className="inicio-topo">
+        {resumo && projects.length > 0 ? <VisaoGeral resumo={resumo} intro={saudacaoCard} /> : saudacaoCard}
+      </section>
 
       {error && <div className="callout danger"><span className="callout-body">{error}</span></div>}
       {offlineDesde && (
@@ -374,8 +382,6 @@ export default function Home() {
         </div>
       )}
 
-      {resumo && projects.length > 0 && <VisaoGeral resumo={resumo} />}
-
       {projects.length > 0 && (
         <div className="home-section-title">
           <h2>Seus projetos</h2>
@@ -386,11 +392,11 @@ export default function Home() {
       )}
 
       {showForm && (
-        <form className="panel" onSubmit={handleCreate} style={{ marginBottom: 20 }}>
+        <form className="panel" onSubmit={handleCreate} style={{ marginBottom: 24 }}>
           <div className="panel-title">
             <div className="label">Novo projeto</div>
           </div>
-          <div className="segmented" style={{ marginBottom: 14 }}>
+          <div className="segmented" style={{ marginBottom: 16 }}>
             <button type="button" className={form.tipo_projeto === 'servico' ? 'on' : ''} onClick={() => setForm({ ...form, tipo_projeto: 'servico' })}>
               <Wrench size={15} /> Serviço em campo
             </button>
@@ -461,28 +467,27 @@ export default function Home() {
 
       {projects.length > 0 && (
         <>
-          <div style={{ marginBottom: 12, overflowX: 'auto' }}>
+          <div className="inicio-filtro-status">
             <div className="segmented" role="tablist" aria-label="Situação">
               {STATUS_PROJETO.map((st) => (
                 <button key={st.value} type="button" className={filtroStatus === st.value ? 'on' : ''} onClick={() => setFiltroStatus(st.value)}>
-                  {st.label} <span className="muted" style={{ fontSize: 12 }}>{contagem[st.value] || 0}</span>
+                  {st.label} <span className="muted">{contagem[st.value] || 0}</span>
                 </button>
               ))}
             </div>
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
-            <div style={{ position: 'relative', flex: '2 1 240px' }}>
-              <Search size={17} style={{ position: 'absolute', left: 12, top: 12, color: 'var(--text-faint)' }} />
+          <div className="inicio-busca">
+            <div className="inicio-busca-campo">
+              <Search size={16} className="inicio-busca-icone" />
               <input
                 type="search"
                 placeholder="Buscar por nome, cliente ou local"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
-                style={{ paddingLeft: 38 }}
                 aria-label="Buscar projetos"
               />
             </div>
-            <select value={filtroTipo} onChange={(e) => setFiltroTipo(e.target.value)} style={{ flex: '1 1 160px', width: 'auto' }} aria-label="Tipo de projeto">
+            <select value={filtroTipo} onChange={(e) => setFiltroTipo(e.target.value)} className="inicio-busca-tipo" aria-label="Tipo de projeto">
               <option value="todos">Todos os tipos</option>
               <option value="servico">Serviço</option>
               <option value="maquina">Construção de máquina</option>
@@ -518,7 +523,7 @@ export default function Home() {
                   </div>
                 </div>
               </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              <div className="inicio-selos">
                 <span className="badge">{maquina ? 'Construção de máquina' : 'Serviço'}</span>
                 {p.status === 'concluido' && <span className="badge positive">Concluído</span>}
                 {p.status === 'arquivado' && <span className="badge">Arquivado</span>}
@@ -526,7 +531,7 @@ export default function Home() {
               </div>
               {(maquina ? valorFixo > 0 : vendidas > 0) && (
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, marginBottom: 5 }} className="muted">
+                  <div className="muted inicio-progresso-texto">
                     <span>
                       {maquina
                         ? `${formatMoney(fin.recebido)} de ${formatMoney(valorFixo)} recebidos`
@@ -542,15 +547,15 @@ export default function Home() {
               <div className="project-card-money">
                 <div>
                   <div className="kicker">Recebido</div>
-                  <div className="money positive" style={{ fontWeight: 650 }}>{formatMoney(fin.recebido)}</div>
+                  <div className="money positive">{formatMoney(fin.recebido)}</div>
                 </div>
                 <div>
                   <div className="kicker">A receber</div>
-                  <div className="money" style={{ fontWeight: 650 }}>{formatMoney(fin.aReceber)}</div>
+                  <div className="money">{formatMoney(fin.aReceber)}</div>
                 </div>
               </div>
               {atraso && (
-                <div className="callout danger" style={{ margin: 0, padding: '8px 10px', fontSize: 13, fontWeight: 600 }}>
+                <div className="callout danger inicio-atraso">
                   <AlertTriangle size={16} />
                   <span className="callout-body">
                     {atraso.qtd} fatura{atraso.qtd > 1 ? 's' : ''} atrasada{atraso.qtd > 1 ? 's' : ''} · {formatMoney(atraso.total)}

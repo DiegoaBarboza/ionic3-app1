@@ -2,9 +2,9 @@
  * Cartão de número. `icon` (componente do lucide) + `color` desenham o
  * quadradinho com brilho do topo, no mesmo estilo do CRM.
  */
-export default function StatCard({ label, value, tone, icon: Icon, color, hint }) {
+export default function StatCard({ label, value, tone, icon: Icon, color, hint, destaque = false }) {
   return (
-    <div className="stat-card">
+    <div className={destaque ? 'stat-card stat-card--destaque' : 'stat-card'}>
       {Icon && (
         <span className="icon-tile" style={color ? { '--tile': color } : undefined}>
           <Icon size={19} strokeWidth={2} />

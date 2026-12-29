@@ -7,6 +7,8 @@ import Dialogos from './components/Dialogos.jsx';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/sora';
 import './index.css';
+// depois do CSS geral, para ganhar os empates de prioridade (tudo está sob .inicio)
+import './styles/inicio.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

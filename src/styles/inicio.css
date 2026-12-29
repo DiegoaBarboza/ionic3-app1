@@ -1,0 +1,558 @@
+/* =========================================================================
+   Tela Início — redesenho só de apresentação (dados, textos, rotas e
+   funções não mudam). Tudo está sob `.inicio`, então nenhuma outra tela é
+   afetada. Seis camadas, na ordem pedida:
+     1 hierarquia · 2 grade de 8 · 3 escala de fonte · 4 faixa de ponta a
+     ponta · 5 vidro · 6 luz ambiente
+   ========================================================================= */
+
+/* ===== PASSO 0 — equivalentes dos estilos que estavam escritos dentro do JSX (visual idêntico ao anterior) ===== */
+.inicio-grade {
+  margin-bottom: 8px;
+}
+.inicio-filtro-status {
+  margin-bottom: 12px;
+  overflow-x: auto;
+}
+.inicio-busca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.inicio-busca-campo {
+  position: relative;
+  flex: 2 1 240px;
+}
+.inicio-busca-campo input {
+  padding-left: 38px;
+}
+.inicio-busca-icone {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  color: var(--text-faint);
+}
+.inicio-busca-tipo {
+  flex: 1 1 160px;
+  width: auto;
+}
+.inicio-selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.inicio-progresso-texto {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  margin-bottom: 5px;
+}
+.inicio-atraso {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.inicio .project-card-money .money {
+  font-weight: 650;
+}
+.inicio .segmented button .muted {
+  font-size: 12px;
+}
+
+/* ===== PASSO 1 — Hierarquia visual: "A receber" domina; o resto desce um nível ===== */
+.inicio .inicio-grade {
+  grid-template-columns: 1fr;
+}
+.inicio .grid.cols-4.inicio-grade {
+  grid-template-columns: 1fr;
+}
+/* o número que importa: maior, mais pesado e primeiro na leitura */
+.inicio .stat-card--destaque {
+  grid-column: 1 / -1;
+  padding: 24px;
+}
+.inicio .stat-card--destaque .label {
+  font-weight: 700;
+}
+.inicio .stat-card--destaque .value,
+.inicio .stat-card--destaque .money {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin-top: 8px;
+}
+.inicio .stat-card--destaque .icon-tile {
+  margin-bottom: 16px;
+}
+/* a saudação deixa de competir: título menor, sem brilho decorativo */
+.inicio .hero-card {
+  grid-column: 1 / -1;
+  padding: 16px 24px !important;
+  margin-bottom: 0;
+}
+.inicio .hero-card::after {
+  display: none;
+}
+.inicio .hero-card h1 {
+  font-size: 24px;
+  font-weight: 650;
+  margin: 8px 0;
+}
+.inicio .hero-kicker {
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+/* os outros três números viram linhas compactas: rótulo à esquerda, valor à direita */
+.inicio .stat-card:not(.stat-card--destaque) {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  grid-template-areas: 'icone rotulo valor' 'icone apoio valor';
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 0;
+  padding: 16px;
+}
+.inicio .stat-card:not(.stat-card--destaque) .icon-tile {
+  grid-area: icone;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.inicio .stat-card:not(.stat-card--destaque) .icon-tile svg {
+  width: 24px;
+  height: 24px;
+}
+.inicio .stat-card:not(.stat-card--destaque) .label {
+  grid-area: rotulo;
+}
+.inicio .stat-card:not(.stat-card--destaque) .value,
+.inicio .stat-card:not(.stat-card--destaque) .money {
+  grid-area: valor;
+  margin: 0;
+  font-size: 24px;
+  text-align: right;
+}
+.inicio .stat-card:not(.stat-card--destaque) .hint {
+  grid-area: apoio;
+  margin: 0;
+}
+.inicio .home-section-title h2 {
+  font-weight: 650;
+}
+@media (min-width: 960px) {
+  .inicio .grid.cols-4.inicio-grade {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .inicio .stat-card--destaque {
+    grid-column: 1 / span 2;
+  }
+  .inicio .stat-card--destaque .value,
+  .inicio .stat-card--destaque .money {
+    font-size: 64px;
+  }
+  .inicio .hero-card {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .inicio .stat-card:not(.stat-card--destaque) {
+    grid-template-columns: 24px 1fr;
+    grid-template-areas: 'icone rotulo' 'valor valor' 'apoio apoio';
+    row-gap: 8px;
+  }
+  .inicio .stat-card:not(.stat-card--destaque) .value,
+  .inicio .stat-card:not(.stat-card--destaque) .money {
+    text-align: left;
+  }
+}
+
+/* ===== PASSO 2 — Grade de 8 pontos: 8, 16, 24, 32, 48 em todo espaçamento ===== */
+.inicio {
+  padding: 0 16px calc(48px + env(safe-area-inset-bottom));
+}
+.inicio .home-header {
+  margin: 0 -16px 24px;
+  padding: 8px 16px;
+  padding-top: calc(8px + env(safe-area-inset-top));
+  gap: 16px;
+}
+.inicio .brand {
+  gap: 8px;
+}
+.inicio .topbar-right {
+  gap: 8px;
+}
+.inicio .icon-btn {
+  width: 48px;
+  height: 48px;
+}
+.inicio .conexao-pill {
+  min-height: 48px;
+  padding: 0 16px;
+  gap: 8px;
+}
+.inicio .grid,
+.inicio .inicio-grade {
+  gap: 16px;
+  margin-bottom: 0;
+}
+.inicio .hero-card {
+  padding: 16px 24px !important;
+}
+.inicio .hero-card h1 {
+  margin: 8px 0;
+}
+.inicio .hero-card p {
+  margin: 0;
+}
+.inicio .stat-card {
+  padding: 16px;
+}
+.inicio .stat-card--destaque {
+  padding: 24px;
+}
+.inicio .stat-card .label,
+.inicio .stat-card .hint {
+  margin: 0;
+}
+.inicio .stat-card--destaque .hint {
+  margin-top: 8px;
+}
+.inicio .callout {
+  padding: 16px;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.inicio .home-section-title {
+  margin: 48px 0 16px;
+  gap: 16px;
+}
+.inicio button,
+.inicio select,
+.inicio input {
+  min-height: 48px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.inicio button:not(.icon-btn):not(.segmented button):not(.conexao-pill) {
+  padding-left: 16px;
+  padding-right: 16px;
+  gap: 8px;
+}
+.inicio .inicio-filtro-status {
+  margin-bottom: 16px;
+}
+.inicio .segmented {
+  padding: 8px;
+  gap: 8px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.inicio .segmented button {
+  gap: 8px;
+  padding: 8px 16px;
+  justify-content: center;
+}
+.inicio .inicio-busca {
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.inicio .inicio-busca-campo input:not([type='checkbox']):not([type='radio']):not([type='file']) {
+  padding-left: 48px;
+}
+.inicio .inicio-busca-icone {
+  left: 16px;
+  top: 16px;
+}
+.inicio .project-card {
+  padding: 24px !important;
+  gap: 16px;
+}
+.inicio .project-card-head {
+  gap: 16px;
+}
+.inicio .project-avatar {
+  width: 48px;
+  height: 48px;
+}
+.inicio .project-card-sub {
+  margin-top: 0;
+}
+.inicio .inicio-selos {
+  gap: 8px;
+}
+.inicio .badge {
+  padding: 0 8px;
+  line-height: 24px;
+  min-height: 24px;
+}
+.inicio .inicio-progresso-texto {
+  margin-bottom: 8px;
+}
+.inicio .project-card-money {
+  gap: 16px;
+  padding-top: 16px;
+}
+.inicio .kicker {
+  margin-bottom: 0;
+}
+.inicio .inicio-atraso {
+  padding: 8px 16px;
+  gap: 8px;
+  margin: 0;
+}
+.inicio .empty-state {
+  padding: 48px 16px;
+}
+.inicio .empty-state .empty-ico {
+  margin-bottom: 16px;
+}
+.inicio .badge {
+  gap: 8px;
+}
+.inicio .brand-word span {
+  margin-left: 8px;
+}
+.inicio button.ghost {
+  gap: 8px;
+}
+.inicio input:not([type='checkbox']):not([type='radio']):not([type='file']),
+.inicio select {
+  padding: 8px 16px;
+}
+@media (min-width: 640px) {
+  .inicio .segmented {
+    display: inline-grid;
+    grid-template-columns: repeat(4, auto);
+  }
+}
+@media (min-width: 960px) {
+  .inicio .home-header {
+    margin-bottom: 32px;
+  }
+}
+
+/* ===== PASSO 3 — Escala de fonte curta: 4 tamanhos (peso e cor fazem o resto) ===== */
+.inicio {
+  --t1: 40px;
+  --t2: 24px;
+  --t3: 16px;
+  --t4: 13px;
+}
+@media (min-width: 960px) {
+  .inicio {
+    --t1: 56px;
+  }
+}
+.inicio .stat-card--destaque .value,
+.inicio .stat-card--destaque .money {
+  font-size: var(--t1);
+}
+.inicio .stat-card:not(.stat-card--destaque) .value,
+.inicio .stat-card:not(.stat-card--destaque) .money,
+.inicio .hero-card h1,
+.inicio .home-section-title h2 {
+  font-size: var(--t2);
+}
+.inicio .hero-card p,
+.inicio button,
+.inicio input,
+.inicio select,
+.inicio .segmented button,
+.inicio .project-card-name,
+.inicio .project-card-money .money,
+.inicio .project-avatar,
+.inicio .brand-word,
+.inicio .callout,
+.inicio .empty-state {
+  font-size: var(--t3);
+}
+.inicio .stat-card .label,
+.inicio .stat-card .hint,
+.inicio .hero-kicker,
+.inicio .kicker,
+.inicio .badge,
+.inicio .muted,
+.inicio .project-card-sub,
+.inicio .inicio-progresso-texto,
+.inicio .inicio-atraso,
+.inicio .conexao-pill,
+.inicio .brand-word span,
+.inicio .segmented button .muted {
+  font-size: var(--t4);
+}
+.inicio .stat-card .label,
+.inicio .kicker,
+.inicio .hero-kicker {
+  letter-spacing: 0.06em;
+}
+.inicio .brand-word span {
+  letter-spacing: 0;
+}
+/* a contagem das abas tinha opacidade 0,6: sem ela o cinza-médio já passa no contraste */
+.inicio .segmented button .muted {
+  opacity: 1;
+}
+/* contraste AA (4,5:1): textos de apoio um nível mais escuros que o cinza-claro anterior */
+.inicio .kicker,
+.inicio .muted,
+.inicio .segmented button .muted,
+.inicio .project-card-sub,
+.inicio .stat-card .hint,
+.inicio .inicio-progresso-texto {
+  color: var(--text-dim);
+}
+.inicio input::placeholder {
+  color: var(--text-dim);
+  opacity: 1;
+}
+.inicio .money.positive {
+  color: var(--pos-text, var(--positive));
+}
+.inicio .conexao-pill {
+  color: var(--pos-text, var(--positive));
+}
+.inicio .conexao-pill.offline {
+  color: var(--text-dim);
+}
+.inicio .conexao-pill.pendente {
+  color: var(--warn-text, var(--warning));
+}
+
+/* ===== PASSO 4 — Faixa de ponta a ponta: sem imagem real, cor sólida da marca (sem cartão flutuando) ===== */
+.inicio {
+  --faixa: #4a42e0;
+}
+.inicio .home-header {
+  margin-bottom: 0;
+}
+.inicio-topo {
+  position: relative;
+  margin-inline: calc(50% - 50vw);
+  padding: 8px calc(50vw - 50%) 32px;
+  background: var(--faixa);
+  color: #fff;
+}
+html:has(.inicio) {
+  overflow-x: clip;
+}
+/* a barra do topo também vai de ponta a ponta, senão vira uma tira solta em cima da faixa */
+.inicio .home-header {
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+}
+/* o número que importa fica direto sobre a cor, sem cartão em volta */
+.inicio-topo .stat-card--destaque {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 16px 0 8px;
+  color: #fff;
+}
+.inicio-topo .stat-card--destaque .icon-tile {
+  display: none;
+}
+.inicio-topo .stat-card::before,
+.inicio-topo .panel::before {
+  display: none;
+}
+.inicio-topo .stat-card--destaque .label,
+.inicio-topo .stat-card--destaque .hint {
+  color: rgba(255, 255, 255, 0.88);
+}
+.inicio-topo .stat-card--destaque .value,
+.inicio-topo .stat-card--destaque .money {
+  color: #fff;
+}
+.inicio .home-section-title {
+  margin-top: 48px;
+}
+/* sem degradê roxo: botões e barras em cor sólida da marca */
+.inicio button.primary,
+.inicio .primary {
+  background: var(--faixa);
+  box-shadow: none;
+  color: #fff;
+}
+.inicio .progress > span {
+  background: var(--faixa);
+  box-shadow: none;
+}
+.inicio .progress.warn > span {
+  background: #f59e0b;
+}
+.inicio .progress.danger > span {
+  background: var(--negative);
+}
+
+/* ===== PASSO 5 — Camadas com profundidade: vidro sobre a faixa, com contraste garantido ===== */
+.inicio-topo .hero-card,
+.inicio-topo .stat-card:not(.stat-card--destaque) {
+  background: rgba(14, 10, 64, 0.3) !important;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 16px 32px -24px rgba(8, 6, 48, 0.8);
+  color: #fff;
+}
+.inicio-topo .hero-card h1,
+.inicio-topo .stat-card:not(.stat-card--destaque) .value,
+.inicio-topo .stat-card:not(.stat-card--destaque) .money {
+  color: #fff;
+}
+.inicio-topo .hero-card p,
+.inicio-topo .hero-kicker,
+.inicio-topo .stat-card:not(.stat-card--destaque) .label,
+.inicio-topo .stat-card:not(.stat-card--destaque) .hint {
+  color: rgba(255, 255, 255, 0.92);
+}
+.inicio-topo .stat-card:not(.stat-card--destaque) .icon-tile {
+  color: #fff;
+}
+/* vermelho e verde puros não passam sobre o índigo: versões claras, o rótulo e o ícone seguem dizendo o que é */
+.inicio-topo .stat-card .money.negative {
+  color: #ffd6d6;
+}
+.inicio-topo .stat-card .money.positive {
+  color: #b7f5d8;
+}
+/* sem suporte a desfoque, ou com "reduzir transparência": volta ao cartão sólido */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .inicio-topo .hero-card,
+  .inicio-topo .stat-card:not(.stat-card--destaque) {
+    background: color-mix(in srgb, var(--faixa) 72%, #000) !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .inicio-topo .hero-card,
+  .inicio-topo .stat-card:not(.stat-card--destaque) {
+    background: color-mix(in srgb, var(--faixa) 72%, #000) !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ===== PASSO 6 — Luz ambiente: claro de dia, escuro à noite (segue o sistema), cores da marca nos dois ===== */
+:root[data-theme='light'] .inicio {
+  --faixa: #4a42e0;
+}
+:root[data-theme='dark'] .inicio {
+  --faixa: #3f39c4;
+}
+:root[data-theme='dark'] .inicio-topo {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+:root[data-theme='dark'] .inicio-topo .hero-card,
+:root[data-theme='dark'] .inicio-topo .stat-card:not(.stat-card--destaque) {
+  background: rgba(8, 6, 40, 0.36) !important;
+}
+:root[data-theme='light'] .inicio-topo {
+  box-shadow: 0 16px 32px -24px rgba(40, 50, 120, 0.5);
+}
