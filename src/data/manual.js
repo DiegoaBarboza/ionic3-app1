@@ -88,7 +88,7 @@ export const SECOES = [
     ],
     dicas: [
       'O sino riscado 🔕 significa alertas desligados neste aparelho. Cada aparelho (celular, computador) liga o seu.',
-      'Tema: menu ⋮ → "Tema" alterna entre Automático (segue o celular), Claro e Escuro.'
+      'Tema: o padrão é o Escuro, com cores fixas. Menu ⋮ → "Tema" alterna entre Automático (segue o celular), Claro e Escuro.'
     ],
     prints: [{ img: 'login', legenda: 'Tela de acesso.' }]
   },

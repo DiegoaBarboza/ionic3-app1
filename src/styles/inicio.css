@@ -1,9 +1,8 @@
 /* =========================================================================
    Tela Início — redesenho só de apresentação (dados, textos, rotas e
    funções não mudam). Tudo está sob `.inicio`, então nenhuma outra tela é
-   afetada. Seis camadas, na ordem pedida:
-     1 hierarquia · 2 grade de 8 · 3 escala de fonte · 4 faixa de ponta a
-     ponta · 5 vidro · 6 luz ambiente
+   afetada. Camadas: 1 hierarquia · 2 grade de 8 · 3 escala de fonte ·
+   4 sem degradê roxo, cor fixa da marca (sem faixa de fundo)
    ========================================================================= */
 
 /* ===== PASSO 0 — equivalentes dos estilos que estavam escritos dentro do JSX (visual idêntico ao anterior) ===== */
@@ -426,55 +425,36 @@
   color: var(--warn-text, var(--warning));
 }
 
-/* ===== PASSO 4 — Faixa de ponta a ponta: sem imagem real, cor sólida da marca (sem cartão flutuando) ===== */
+/* ===== PASSO 4 — Cor fixa da marca, sem degradê roxo e sem faixa de fundo ===== */
 .inicio {
-  --faixa: #4a42e0;
+  --faixa: var(--brand-strong);
 }
-.inicio .home-header {
-  margin-bottom: 0;
-}
-.inicio-topo {
-  position: relative;
-  margin-inline: calc(50% - 50vw);
-  padding: 8px calc(50vw - 50%) 32px;
-  background: var(--faixa);
-  color: #fff;
-}
-html:has(.inicio) {
-  overflow-x: clip;
-}
-/* a barra do topo também vai de ponta a ponta, senão vira uma tira solta em cima da faixa */
-.inicio .home-header {
-  margin-inline: calc(50% - 50vw);
-  padding-inline: calc(50vw - 50%);
-}
-/* o número que importa fica direto sobre a cor, sem cartão em volta */
+/* o número que importa fica direto sobre o fundo da tela, sem cartão em volta */
 .inicio-topo .stat-card--destaque {
   background: none;
   border: 0;
   box-shadow: none;
-  padding: 16px 0 8px;
-  color: #fff;
+  padding: 0;
 }
 .inicio-topo .stat-card--destaque .icon-tile {
   display: none;
 }
-.inicio-topo .stat-card::before,
-.inicio-topo .panel::before {
-  display: none;
-}
-.inicio-topo .stat-card--destaque .label,
-.inicio-topo .stat-card--destaque .hint {
-  color: rgba(255, 255, 255, 0.88);
-}
 .inicio-topo .stat-card--destaque .value,
 .inicio-topo .stat-card--destaque .money {
-  color: #fff;
+  color: var(--text);
 }
-.inicio .home-section-title {
-  margin-top: 48px;
+.inicio-topo .stat-card--destaque .label {
+  color: var(--text-dim);
 }
-/* sem degradê roxo: botões e barras em cor sólida da marca */
+/* cartão da saudação: fundo liso do tema, sem o degradê roxo nem o brilho âmbar */
+.inicio .hero-card {
+  background: var(--glass) !important;
+}
+.inicio .stat-card::before,
+.inicio .panel::before {
+  display: none;
+}
+/* botões e barras em cor sólida da marca */
 .inicio button.primary,
 .inicio .primary {
   background: var(--faixa);
@@ -490,69 +470,4 @@ html:has(.inicio) {
 }
 .inicio .progress.danger > span {
   background: var(--negative);
-}
-
-/* ===== PASSO 5 — Camadas com profundidade: vidro sobre a faixa, com contraste garantido ===== */
-.inicio-topo .hero-card,
-.inicio-topo .stat-card:not(.stat-card--destaque) {
-  background: rgba(14, 10, 64, 0.3) !important;
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 16px 32px -24px rgba(8, 6, 48, 0.8);
-  color: #fff;
-}
-.inicio-topo .hero-card h1,
-.inicio-topo .stat-card:not(.stat-card--destaque) .value,
-.inicio-topo .stat-card:not(.stat-card--destaque) .money {
-  color: #fff;
-}
-.inicio-topo .hero-card p,
-.inicio-topo .hero-kicker,
-.inicio-topo .stat-card:not(.stat-card--destaque) .label,
-.inicio-topo .stat-card:not(.stat-card--destaque) .hint {
-  color: rgba(255, 255, 255, 0.92);
-}
-.inicio-topo .stat-card:not(.stat-card--destaque) .icon-tile {
-  color: #fff;
-}
-/* vermelho e verde puros não passam sobre o índigo: versões claras, o rótulo e o ícone seguem dizendo o que é */
-.inicio-topo .stat-card .money.negative {
-  color: #ffd6d6;
-}
-.inicio-topo .stat-card .money.positive {
-  color: #b7f5d8;
-}
-/* sem suporte a desfoque, ou com "reduzir transparência": volta ao cartão sólido */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .inicio-topo .hero-card,
-  .inicio-topo .stat-card:not(.stat-card--destaque) {
-    background: color-mix(in srgb, var(--faixa) 72%, #000) !important;
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .inicio-topo .hero-card,
-  .inicio-topo .stat-card:not(.stat-card--destaque) {
-    background: color-mix(in srgb, var(--faixa) 72%, #000) !important;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
-/* ===== PASSO 6 — Luz ambiente: claro de dia, escuro à noite (segue o sistema), cores da marca nos dois ===== */
-:root[data-theme='light'] .inicio {
-  --faixa: #4a42e0;
-}
-:root[data-theme='dark'] .inicio {
-  --faixa: #3f39c4;
-}
-:root[data-theme='dark'] .inicio-topo {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-:root[data-theme='dark'] .inicio-topo .hero-card,
-:root[data-theme='dark'] .inicio-topo .stat-card:not(.stat-card--destaque) {
-  background: rgba(8, 6, 40, 0.36) !important;
-}
-:root[data-theme='light'] .inicio-topo {
-  box-shadow: 0 16px 32px -24px rgba(40, 50, 120, 0.5);
 }

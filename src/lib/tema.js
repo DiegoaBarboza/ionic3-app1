@@ -12,9 +12,9 @@ export const NOME_TEMA = { auto: 'Automático', light: 'Claro', dark: 'Escuro' }
 export function lerPreferencia() {
   try {
     const v = localStorage.getItem(CHAVE);
-    return OPCOES_TEMA.includes(v) ? v : 'auto';
+    return OPCOES_TEMA.includes(v) ? v : 'dark';
   } catch {
-    return 'auto';
+    return 'dark';
   }
 }
 
